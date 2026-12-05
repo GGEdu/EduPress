@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Si usas EduPress en un trabajo académico, cítalo con estos datos."
+type: software
+title: "EduPress"
+abstract: "Plantilla educativa para VitePress con la que crear temarios, guías y cursos en Markdown, con diapositivas, ejercicios y colores institucionales, y publicarlos como sitio estático en GitHub Pages."
+authors:
+  - family-names: "Garrido Portes"
+    given-names: "Guillermo"
+version: "2026.11.6"
+license: MIT
+repository-code: "https://github.com/GGEdu/EduPress"
+url: "https://ggedu.github.io/EduPress/"
+keywords:
+  - VitePress
+  - Markdown
+  - recursos educativos abiertos
+  - formación profesional
+  - GitHub Pages

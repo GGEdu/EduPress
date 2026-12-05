@@ -35,7 +35,7 @@ https://tu-usuario.github.io/mi-curso/
 - [ ] `./start-project.sh` arranca y la URL es accesible
 - [ ] Logos copiados a `src/public/img/`
 - [ ] `siteTitle` actualizado en `units.json`
-- [ ] `copyright` actualizado en `config.mts`
+- [ ] `copyright` y `license` actualizados en `config/project.ts`
 - [ ] `basePath` en `config/project.ts` apunta al nombre correcto del repositorio
 - [ ] Al menos un contenido redactado en `contenidos/`
 - [ ] Build sin errores: `npm run docs:build`

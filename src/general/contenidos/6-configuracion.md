@@ -12,7 +12,7 @@ EduPress se personaliza completamente a través de **4 archivos de configuració
 
 | Archivo | Qué controla |
 |---------|-------------|
-| `src/.vitepress/config/project.ts` | URL base, idioma, copyright, redes sociales |
+| `src/.vitepress/config/project.ts` | URL base, idioma, copyright, licencia, redes sociales |
 | `src/.vitepress/config/colors.ts` | Paleta de colores y tipografía |
 | `src/.vitepress/config/logos.ts` | Logos y modo claro/oscuro |
 | `src/.vitepress/config/units.json` | Módulos, navbar y sidebar |
@@ -33,6 +33,13 @@ export const PROJECT = {
 
   copyright: 'Copyright © 2025 · IES Ejemplo',
 
+  // Licencia de los contenidos del curso, junto al copyright en el pie
+  license: {
+    text: 'CC BY-SA 4.0',
+    url: 'https://creativecommons.org/licenses/by-sa/4.0/deed.es',
+    icon: '/img/logo-cc.png',   // '' para no mostrar icono
+  },
+
   // Modo de exportación a PDF ('image' | 'text'). Por defecto es 'text'.
   // - 'image': Rasteriza el DOM tal cual se ve, aplicando mejoras de paginación y ahorro de tinta.
   // - 'text': Imprime usando el diálogo nativo del navegador, manteniendo el texto seleccionable.
@@ -42,6 +49,10 @@ export const PROJECT = {
 
 ::: warning `basePath` es crítico para el despliegue
 Si el repositorio se llama `mi-curso` en GitHub, `basePath` debe ser `/mi-curso/` con barras inicial y final. Si no coincide, los CSS/JS no cargarán en producción.
+:::
+
+::: info La licencia de tus contenidos
+La plantilla es MIT, pero tus apuntes llevan la licencia que pongas en `license`. Para que otros docentes puedan adaptar y combinar el material, las más abiertas son CC BY 4.0 y CC BY-SA 4.0; la cláusula NC (no comercial) limita esas mezclas. Si no quieres compartirlos, usa `text: 'Todos los derechos reservados'` y deja `url` e `icon` vacíos. Antes de publicar, comprueba que tienes permiso para todo lo que incluye el curso.
 :::
 
 ---

@@ -34,7 +34,7 @@ Diseñada para docentes: sin frameworks complejos, sin base de datos, desplegabl
 
 ### Requisitos
 
-- Node.js 16+ y npm 8+
+- Node.js 20+ y npm 10+ (el despliegue en GitHub usa Node 22)
 - Git
 - *(Opcional)* Docker + Docker Compose
 
@@ -68,7 +68,7 @@ Todos los ajustes se hacen en los 4 archivos de `src/.vitepress/config/`:
 
 | Archivo | Qué configura |
 |---------|---------------|
-| `config/project.ts` | URL base, idioma, redes sociales, copyright |
+| `config/project.ts` | URL base, idioma, redes sociales, copyright y licencia |
 | `config/colors.ts` | Selección de tema, colores corporativos y tipografía |
 | `config/logos.ts` | Rutas de logos, alturas y modo claro/oscuro |
 | `config/units.json` | Módulos/unidades activas, navbar y sidebar (dato puro; `units.ts` lo lee) |
@@ -77,7 +77,14 @@ Todos los ajustes se hacen en los 4 archivos de `src/.vitepress/config/`:
 
 ## Licencia
 
-MIT — Libre para uso educativo.
+EduPress se distribuye con licencia [MIT](LICENSE): puedes usarla, modificarla y redistribuirla para cualquier fin, manteniendo el aviso de copyright.
+
+Los contenidos de cada curso son de quien los escribe y llevan su propia licencia. Se elige en `license`, dentro de `src/.vitepress/config/project.ts`, y aparece en el pie de página; la CC BY-NC-SA 4.0 que muestra la demo es solo un ejemplo de esa opción. Si quieres que otros docentes puedan adaptar y combinar tu material sin restricciones, las más abiertas son CC BY 4.0 y CC BY-SA 4.0. Antes de publicar un curso como recurso educativo abierto, comprueba que tienes permiso para todo lo que incluye (textos, imágenes, vídeos).
+
+## Contribuir y citar
+
+- Para proponer cambios, lee [CONTRIBUTING.md](CONTRIBUTING.md).
+- Para citar EduPress en un trabajo académico, usa los datos de [CITATION.cff](CITATION.cff) (en GitHub, botón «Cite this repository»).
 
 ---
 
