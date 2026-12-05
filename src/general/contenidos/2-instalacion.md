@@ -12,8 +12,8 @@ aside: true
 
 ### Software necesario
 
-- **Node.js 16+** — [Descargar](https://nodejs.org/)
-- **npm 8+** — Se instala con Node.js
+- **Node.js 20+** — [Descargar](https://nodejs.org/) (el despliegue en GitHub usa Node 22)
+- **npm 10+** — Se instala con Node.js
 - **Git** — [Descargar](https://git-scm.com/)
 - *Opcional:* **Docker + Docker Compose** — Para entorno containerizado
 
