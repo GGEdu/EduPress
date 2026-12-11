@@ -189,24 +189,23 @@ export function useSlideProcessor(
       slideGrid.style.gridTemplateColumns = imageIsRight ? '1.5fr 1fr' : '1fr 1.5fr'
       slideGrid.style.width = '100%'
       slideGrid.style.gap = 'var(--slide-gap, 2rem)'
-      slideGrid.style.alignItems = 'stretch'
+      slideGrid.style.alignItems = 'center'
       
-      // Contenedor de Media — ocupa toda la celda del grid (ancho y alto completo)
+      // Contenedor de Media — centrado verticalmente y acotado sin estirar por altura intrínseca
       const mediaContainer = document.createElement('div')
       mediaContainer.className = 'media-container'
       mediaContainer.style.width = '100%'
-      mediaContainer.style.height = '100%'
+      mediaContainer.style.height = 'auto'
       mediaContainer.style.minWidth = '0'
-      mediaContainer.style.overflow = 'hidden'
       mediaContainer.style.display = 'flex'
       mediaContainer.style.alignItems = 'center'
       mediaContainer.style.justifyContent = 'center'
       
       mainImage.className = 'media-image'
-      mainImage.style.width = '100%'
-      mainImage.style.maxWidth = '100%'
-      mainImage.style.height = '100%'
-      mainImage.style.maxHeight = '100%'
+      mainImage.style.width = 'auto'
+      mainImage.style.maxWidth = `min(100%, ${DEFAULT_SLIDE_MEDIA.maxWidth})`
+      mainImage.style.height = 'auto'
+      mainImage.style.maxHeight = 'min(55vh, 460px)'
       mainImage.style.borderRadius = 'var(--custom-radius-lg)'
       mainImage.style.boxShadow = 'var(--custom-shadow-lg)'
       mainImage.style.objectFit = DEFAULT_SLIDE_MEDIA.objectFit
@@ -219,7 +218,7 @@ export function useSlideProcessor(
       const contentContainer = document.createElement('div')
       contentContainer.className = 'slide-content'
       contentContainer.style.width = '100%'
-      contentContainer.style.height = '100%'
+      contentContainer.style.height = 'auto'
       contentContainer.style.minWidth = '0'
       
       elements.forEach(el => contentContainer.appendChild(el))
