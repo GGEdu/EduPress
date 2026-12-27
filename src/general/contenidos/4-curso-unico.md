@@ -105,7 +105,7 @@ Edita `src/.vitepress/config/colors.ts`. En la mayoría de casos, solo necesitas
 
 ```ts
 // Modo claro
-const brand = '#ed6e51'       // ← Color principal (hex con buen contraste sobre blanco)
+const brand = '#ed6e51'       // ← Color principal (fondos y bordes; los textos usan un tono calculado a partir de él)
 
 // Modo oscuro (puede ser el mismo o más brillante)
 const darkBrand = '#f48061'   // ← Color principal en temas oscuros

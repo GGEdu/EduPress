@@ -201,7 +201,7 @@ const accentStyle = computed(() => {
  * ============================================================================ */
 
 .accent-box {
-  color: var(--custom-text-on-gradient);
+  color: var(--custom-accent-text);
   text-shadow: var(--custom-text-shadow-gradient);
   margin: var(--box-margin);
   box-shadow: var(--custom-shadow-md);
@@ -223,7 +223,7 @@ const accentStyle = computed(() => {
 .accent-box :deep(strong),
 .accent-box :deep(em),
 .accent-box :deep(div) {
-  color: var(--custom-text-on-gradient);
+  color: var(--custom-accent-text);
   text-shadow: var(--custom-text-shadow-gradient);
 }
 

@@ -1,0 +1,64 @@
+// ============================================================================
+// Contraste de color (WCAG 2.1) para los textos del tema.
+// Un color de marca o de texto que no llega a 4,5:1 sobre el fondo donde se lee
+// se oscurece (claro) o se aclara (oscuro) manteniendo su tono. Así funciona con
+// cualquier paleta, también con un fichero de paleta antiguo.
+// ============================================================================
+
+/** Razón de contraste WCAG entre dos colores #rrggbb. */
+export function razonDeContraste(a: string, b: string): number {
+  const luz = (hex: string): number => {
+    const canal = (i: number): number => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+    }
+    return 0.2126 * canal(1) + 0.7152 * canal(3) + 0.0722 * canal(5)
+  }
+  const [mayor, menor] = [luz(a), luz(b)].sort((x, y) => y - x)
+  return (mayor + 0.05) / (menor + 0.05)
+}
+
+function aHsl(hex: string): [number, number, number] {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+  const max = Math.max(r, g, b)
+  const min = Math.min(r, g, b)
+  const l = (max + min) / 2
+  if (max === min) return [0, 0, l]
+  const d = max - min
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
+  let h: number
+  if (max === r) h = (g - b) / d + (g < b ? 6 : 0)
+  else if (max === g) h = (b - r) / d + 2
+  else h = (r - g) / d + 4
+  return [h * 60, s, l]
+}
+
+function deHsl(h: number, s: number, l: number): string {
+  const c = (1 - Math.abs(2 * l - 1)) * s
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1))
+  const m = l - c / 2
+  const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x]
+  return '#' + [r, g, b].map((v) => Math.round((v + m) * 255).toString(16).padStart(2, '0')).join('')
+}
+
+/**
+ * El mismo tono (matiz y saturación) con la luminosidad mínima necesaria para llegar a
+ * `minimo` sobre todos los `fondos`. Si el color ya llega, se devuelve tal cual.
+ * `direccion`: 'oscurecer' para texto sobre fondos claros; 'aclarar' para fondos oscuros.
+ */
+export function tonoLegible(
+  hex: string,
+  fondos: string[],
+  minimo = 4.5,
+  direccion: 'oscurecer' | 'aclarar' = 'oscurecer',
+): string {
+  const cumple = (c: string) => fondos.every((f) => razonDeContraste(c, f) >= minimo)
+  if (cumple(hex)) return hex
+  const [h, s, l0] = aHsl(hex)
+  const paso = direccion === 'oscurecer' ? -0.005 : 0.005
+  for (let l = l0 + paso; l >= 0 && l <= 1; l += paso) {
+    const candidato = deHsl(h, s, l)
+    if (cumple(candidato)) return candidato
+  }
+  return direccion === 'oscurecer' ? '#000000' : '#ffffff'
+}
