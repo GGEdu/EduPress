@@ -59,7 +59,8 @@ find_available_port() {
 }
 
 # Obtener el nombre del proyecto (nombre del directorio actual)
-PROJECT_NAME=$(basename "$PWD")
+# Solo letras, números, punto, guion y guion bajo: el nombre acaba en .env y en el del contenedor.
+PROJECT_NAME=$(basename "$PWD" | tr -c 'A-Za-z0-9._-' '-')
 
 print_info "Iniciando proyecto: $PROJECT_NAME"
 
