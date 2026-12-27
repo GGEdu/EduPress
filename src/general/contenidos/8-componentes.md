@@ -257,9 +257,9 @@ Para imágenes que tienen versión diferente en modo claro y oscuro (como logos)
 ```md
 <ThemedImage
   src="/img/logo.png"
-  darkSrc="/img/logo-dark.png"
+  mode="separate"
   alt="Logo del instituto"
-  width="200"
+  height="200px"
 />
 ```
 

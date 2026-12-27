@@ -17,6 +17,7 @@
 import { computed } from 'vue'
 import { useData } from 'vitepress'
 import { getDarkLogoPath } from '../../config/logos'
+import { conBase } from '../utils/rutas'
 import type { LogoMode } from '../../config/logos'
 
 const props = withDefaults(defineProps<{
@@ -33,6 +34,7 @@ const props = withDefaults(defineProps<{
 })
 
 const { isDark } = useData()
+const base = import.meta.env.BASE_URL
 
 /** Src efectivo: cambia en modo oscuro solo cuando mode === 'separate' */
 const effectiveSrc = computed(() => {
@@ -54,7 +56,7 @@ const computedStyle = computed(() => {
 
 <template>
   <img
-    :src="effectiveSrc"
+    :src="conBase(effectiveSrc, base)"
     :alt="alt"
     :style="computedStyle"
     :class="imgClass"
