@@ -71,7 +71,7 @@ Requiere Docker y Docker Compose instalados previamente. Los scripts gestionan l
 ./start-project.sh preview  # Preview de producción (opcional)
 ```
 
-Sin los scripts: `docker compose up vitepress` → http://localhost:5173/EduPress/
+Sin los scripts: `docker compose up vitepress`, y luego abre `http://localhost:5173/EduPress/`.
 
 ## Primera verificación
 
