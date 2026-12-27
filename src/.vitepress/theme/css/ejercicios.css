@@ -121,8 +121,8 @@
 .cap .blank p { font-size: var(--custom-font-size-lg); line-height: var(--custom-line-height-relaxed); padding: var(--custom-space-6); text-align: justify; }
 .cap a { display:inline-block; padding: var(--custom-space-4); background-color:var(--custom-color-dark); color:var(--custom-text-on-gradient); text-decoration:none; text-transform:uppercase; border-radius:var(--custom-radius-sm); font-weight:var(--custom-font-weight-bold); letter-spacing:var(--custom-letter-spacing-wide); font-size:var(--custom-font-size-sm); }
 .cap a:hover {
-    background-color: var(--custom-brand-darker);
-    color: var(--custom-text-on-gradient); /* Cambia el color de fondo al pasar el ratón */
+    background-color: var(--custom-brand-text);
+    color: var(--vp-c-bg); /* Cambia el color de fondo al pasar el ratón */
 }
 /* Tarjetas */
 .cap .container-card{ display:grid; grid-template-columns: repeat(3,1fr); gap:1.6em; }

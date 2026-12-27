@@ -17,7 +17,7 @@ function hex2rgba(hex: string, alpha: number): string {
 // Color Primario: Piedra cálida — neutralidad orgánica, sofisticación terrosa.
 const brand        = '#57534E'  // Stone 600 — gris cálido oscuro
 const brandLight   = '#6B6560'  // Un poco más claro
-const brandLighter = '#7D7673'  // Aún más claro
+const brandLighter = '#7B7471'  // Aún más claro
 const brandDark    = '#44403C'  // Stone 700 — más oscuro
 const brandDarker  = '#322F2C'  // Stone 800 — el más oscuro
 

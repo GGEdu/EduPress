@@ -41,7 +41,7 @@
 
 .slide .plugin-tabs--tab[aria-selected="true"] {
   background-color: var(--vp-c-brand);
-  color: var(--custom-text-on-gradient-dark);
+  color: var(--custom-text-on-brand);
   font-weight: var(--custom-font-weight-semibold);
 }
 

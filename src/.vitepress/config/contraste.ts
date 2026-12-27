@@ -62,3 +62,63 @@ export function tonoLegible(
   }
   return direccion === 'oscurecer' ? '#000000' : '#ffffff'
 }
+
+/**
+ * El primero de `candidatos` que llega a `minimo` sobre todos los `fondos` (los tramos de un degradado,
+ * por ejemplo). Si ninguno llega, el que más contraste da en el peor de ellos.
+ */
+export function textoSobre(fondos: string[], candidatos: string[], minimo = 4.5): string {
+  const peor = (c: string) => Math.min(...fondos.map((f) => razonDeContraste(c, f)))
+  return candidatos.find((c) => peor(c) >= minimo) ?? candidatos.reduce((a, b) => (peor(b) > peor(a) ? b : a))
+}
+
+type Paleta = Record<string, string>
+
+/** Un color de la paleta (#rrggbb o rgba(r, g, b, a)) tal como se ve encima de `fondo` (#rrggbb). */
+export function sobreFondo(color: string, fondo: string): string {
+  const rgba = /^rgba?\(([^)]+)\)$/.exec(color.trim())
+  if (!rgba) return color
+  const [r, g, b, a = 1] = rgba[1].split(/[\s,/]+/).map(Number)
+  const canal = (v: number, i: number) => Math.round(v * a + parseInt(fondo.slice(i, i + 2), 16) * (1 - a))
+  return '#' + [canal(r, 1), canal(g, 3), canal(b, 5)].map((v) => v.toString(16).padStart(2, '0')).join('')
+}
+
+/** Los fondos de color con texto encima, y las claves de la paleta que los forman (ver design-tokens.css). */
+const FONDOS_DE_MARCA = {
+  '--custom-text-on-brand': ['brand'],
+  '--custom-accent-text-primary': ['brand', 'brandDark'],
+  '--vp-button-brand-text': ['brand3'],
+  '--vp-button-brand-hover-text': ['brand2'],
+  '--vp-button-brand-active-text': ['brand2'],
+}
+const DEGRADADOS = ['success', 'warning', 'danger', 'info', 'purple', 'orange', 'teal']
+
+/** Los colores que hay detrás de cada texto. Los degradados que no son de marca salen siempre de la paleta clara. */
+export function fondosDeColor(paleta: Paleta, clara: Paleta): Record<string, string[]> {
+  const fondos: Record<string, string[]> = {}
+  for (const [variable, claves] of Object.entries(FONDOS_DE_MARCA)) fondos[variable] = claves.map((k) => paleta[k])
+  for (const nombre of DEGRADADOS) {
+    const clave = `grad${nombre[0].toUpperCase()}${nombre.slice(1)}`
+    fondos[`--custom-accent-text-${nombre}`] = [clara[`${clave}Start`], clara[`${clave}End`]].map((c) => sobreFondo(c, paleta.bg))
+  }
+  return fondos
+}
+
+/**
+ * Las variables CSS del texto que va sobre color de marca o sobre un degradado: claro u oscuro según lo
+ * que tiene detrás, para que sirva con cualquier paleta.
+ */
+export function textosSobreColor(paleta: Paleta, clara: Paleta): Record<string, string> {
+  const candidatos = [paleta.textOnGradient, paleta.textOnGradientDark, '#111111']
+  const variables: Record<string, string> = {}
+  for (const [variable, fondos] of Object.entries(fondosDeColor(paleta, clara))) {
+    const texto = textoSobre(fondos, candidatos)
+    variables[variable] = texto
+    // La sombra oscura solo ayuda al texto claro; detrás de uno oscuro lo emborrona.
+    if (variable.startsWith('--custom-accent-text-')) {
+      variables[variable.replace('-text-', '-shadow-')] =
+        razonDeContraste(texto, '#000000') > 10 ? 'var(--custom-text-shadow-gradient)' : 'none'
+    }
+  }
+  return variables
+}

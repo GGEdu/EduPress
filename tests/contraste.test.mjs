@@ -2,7 +2,7 @@
 // llegan a 4,5:1 sobre los fondos donde se leen, y una paleta antigua (sin brandTextAccessible) también.
 import { describe, test } from 'node:test'
 import assert from 'node:assert/strict'
-import { razonDeContraste, tonoLegible } from '../src/.vitepress/config/contraste.ts'
+import { fondosDeColor, razonDeContraste, sobreFondo, textosSobreColor, tonoLegible } from '../src/.vitepress/config/contraste.ts'
 import { COLORS as P0 } from '../src/.vitepress/config/colors-0-coral-pizarra.ts'
 import { COLORS as P1 } from '../src/.vitepress/config/colors-1-navy-naranja.ts'
 import { COLORS as P2 } from '../src/.vitepress/config/colors-2-purpura-esmeralda.ts'
@@ -20,6 +20,13 @@ const minimo = (c, fondos) => Math.min(...fondos.map((f) => razonDeContraste(c, 
 describe('razón de contraste', () => {
   test('blanco sobre negro es 21:1', () => {
     assert.equal(Math.round(razonDeContraste('#ffffff', '#000000')), 21)
+  })
+})
+
+describe('sobreFondo', () => {
+  test('mezcla un color semitransparente con lo que tiene detrás, y deja igual uno opaco', () => {
+    assert.equal(sobreFondo('rgba(0, 0, 0, 0.5)', '#FFFFFF'), '#808080')
+    assert.equal(sobreFondo('#123456', '#FFFFFF'), '#123456')
   })
 })
 
@@ -50,6 +57,24 @@ describe('paletas del tema', () => {
       assert.ok(minimo(text2Oscuro, fondosOscuros(d)) >= 4.5, `texto secundario oscuro ${text2Oscuro}`)
     })
   }
+
+  for (const [nombre, paleta] of Object.entries(PALETAS)) {
+    test(`${nombre}: el texto sobre color de marca se lee en claro y en oscuro`, () => {
+      for (const [tema, p] of Object.entries({ claro: paleta.light, oscuro: paleta.dark })) {
+        const textos = textosSobreColor(p, paleta.light)
+        for (const [variable, fondos] of Object.entries(fondosDeColor(p, paleta.light))) {
+          const contraste = minimo(textos[variable], fondos)
+          // Un degradado de claro a oscuro no siempre admite 4,5:1 en los dos extremos: nunca menos de 3:1.
+          assert.ok(contraste >= (fondos.length > 1 ? 3 : 4.5), `${tema} ${variable} ${textos[variable]}: ${contraste.toFixed(2)}`)
+        }
+      }
+    })
+  }
+
+  test('una paleta oscura lleva texto claro en el botón, y una clara, oscuro', () => {
+    assert.equal(textosSobreColor(P2.light, P2.light)['--vp-button-brand-text'], '#FFFFFF')
+    assert.equal(textosSobreColor(P0.light, P0.light)['--vp-button-brand-text'], '#222222')
+  })
 
   test('una paleta antigua, sin brandTextAccessible, funciona con el color de marca', () => {
     const antigua = { ...P0.light }

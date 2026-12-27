@@ -14,7 +14,7 @@ import { avisoDobleDolarPlugin, formulasSeguras, OPCIONES_MATEMATICAS } from './
 // Este archivo (config.mts) no necesita modificarse habitualmente.
 import { PROJECT } from './config/project'
 import { COLORS }  from './config/colors'
-import { tonoLegible } from './config/contraste'
+import { textosSobreColor, tonoLegible } from './config/contraste'
 import { LOGOS, getDarkLogoPath } from './config/logos'
 import { UNITS, getAllUnitsArray } from './config/units'
 import { getNavbarForUnit, getSidebarForUnit, construirUnitNavbars, unitMenuDe } from './unitHelpers'
@@ -82,6 +82,8 @@ function buildCssVars(): string {
   const marcaOscuro = tonoLegible(d.brand1, fondosOscuros, 4.5, 'aclarar')
   const text2Claro = tonoLegible(l.text2, fondosClaros)
   const text2Oscuro = tonoLegible(d.text2, fondosOscuros, 4.5, 'aclarar')
+  const sobreColor = (paleta: object) =>
+    Object.entries(textosSobreColor(paleta as Record<string, string>, l as Record<string, string>)).map(([k, v]) => `  ${k}: ${v};`).join('\n')
   return `
 :root {
   --vp-c-brand:           ${l.brand};
@@ -140,8 +142,8 @@ function buildCssVars(): string {
   --custom-color-dark:             ${l.colorDark};
   --custom-text-on-gradient:       ${l.textOnGradient};
   --custom-text-on-gradient-dark:  ${l.textOnGradientDark};
-  --custom-accent-text:            ${l.textOnGradientDark};
-  --vp-button-brand-text:          var(--custom-accent-text);
+  --vp-button-brand-active-bg:     ${l.brand2};
+${sobreColor(l)}
   --custom-bg-brand-subtle:        ${l.bgBrandSubtle};
 }
 .dark {
@@ -173,8 +175,8 @@ function buildCssVars(): string {
   --custom-color-dark:    ${d.colorDark};
   --custom-text-on-gradient:      ${d.textOnGradient};
   --custom-text-on-gradient-dark: ${d.textOnGradientDark};
-  --custom-accent-text:           ${d.textOnGradient};
-  --vp-button-brand-text:         var(--custom-accent-text);
+  --vp-button-brand-active-bg:    ${d.brand2};
+${sobreColor(d)}
   --custom-bg-brand-subtle:       ${d.bgBrandSubtle};
 }`
 }

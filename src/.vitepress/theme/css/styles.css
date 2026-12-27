@@ -322,7 +322,7 @@
   text-decoration: underline;
   text-underline-offset: 0.2em;
   transition: color 0.3s ease, background-color 0.3s ease;
-  padding: 0.2em 0.4em;
+  padding: 0.2em 0.1em;
   border-radius: 4px;
 }
 
@@ -333,6 +333,11 @@
 
 /* Responsive design */
 @media (max-width: 768px) {
+  /* En una columna estrecha el justificado abre huecos entre palabras. */
+  .vp-doc {
+    text-align: left;
+  }
+
   .vp-doc h1 {
     font-size: 2rem;
   }
