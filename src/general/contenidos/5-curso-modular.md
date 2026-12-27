@@ -130,35 +130,18 @@ Descripción de la unidad.
 [Empezar →](./contenidos/1-intro)
 ```
 
-## Paso 7 — Actualiza el navbar
-
-La lista `navbar` de cada unidad en `units.json` controla qué aparece en el menú superior. Para un curso modular, añade un dropdown con las unidades:
-
-```json
-"navbar": [
-  { "text": "🏠 Inicio", "link": "/" },
-  {
-    "text": "📚 Unidades",
-    "items": [
-      { "text": "UD1 — Introducción", "link": "/mi-curso/" },
-      { "text": "UD2 — Desarrollo", "link": "/mi-modulo-2/" }
-    ]
-  }
-]
-```
-
 ## Verificación final
 
 Con el servidor en marcha:
 
 - [ ] La página de inicio (`/`) muestra el landing de EduPress.
-- [ ] El navbar muestra un dropdown con tus unidades.
+- [ ] El menú superior enlaza a la portada de cada unidad, y ninguno da error 404.
 - [ ] Cada unidad tiene su propio sidebar lateral.
 - [ ] Los links del sidebar llevan a los archivos correctos.
 - [ ] El modo oscuro funciona en todas las unidades.
 
 ::: warning Dead links en el build
-Si el build falla con "dead links", comprueba que cada `link` del sidebar tiene su archivo `.md` correspondiente en la carpeta de la unidad.
+Si el build falla con "dead links", comprueba que cada `link` de la barra lateral tiene su archivo `.md` en la carpeta de la unidad. El build no avisa de los enlaces del menú superior: compruébalos en la web.
 :::
 
 ---
