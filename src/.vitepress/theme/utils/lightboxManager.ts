@@ -288,6 +288,8 @@ function updateLightboxContent(): void {
  * Crea y muestra el lightbox con el elemento proporcionado
  */
 export function createLightbox(element: HTMLElement, initialIndex: number = 0): void {
+  // Quien lo abre (la imagen con el teclado o con el ratón) recupera el foco al cerrarlo.
+  const origenFoco = document.activeElement as HTMLElement | null;
   // Prevenir la creación de múltiples lightboxes
   if (lightboxOverlay) { return; }
 
@@ -298,6 +300,9 @@ export function createLightbox(element: HTMLElement, initialIndex: number = 0): 
   // Crear overlay
   lightboxOverlay = document.createElement('div');
   lightboxOverlay.className = 'image-lightbox-overlay';
+  lightboxOverlay.setAttribute('role', 'dialog');
+  lightboxOverlay.setAttribute('aria-modal', 'true');
+  lightboxOverlay.setAttribute('aria-label', 'Imagen ampliada');
 
   // Crear contenedor de contenido
   const content = document.createElement('div');
@@ -405,6 +410,7 @@ export function createLightbox(element: HTMLElement, initialIndex: number = 0): 
 
   document.body.appendChild(lightboxOverlay);
   document.body.classList.add('lightbox-open');
+  closeButton.focus();
 
   // Cargar el contenido inicial
   updateLightboxContent();
@@ -427,6 +433,7 @@ export function createLightbox(element: HTMLElement, initialIndex: number = 0): 
         lightboxOverlay?.remove();
         lightboxOverlay = null;
         document.body.classList.remove('lightbox-open');
+        origenFoco?.focus?.();
       }, 200);
     }
   };
@@ -586,6 +593,17 @@ export function attachLightboxListeners(): void {
       (element as HTMLElement).style.cursor = 'pointer';
       newAttachments++;
       
+      // Con teclado: el elemento es un botón con nombre y se amplía con Intro o Espacio.
+      element.tabIndex = 0;
+      element.setAttribute('role', 'button');
+      const alt = element.tagName === 'IMG' ? (element as HTMLImageElement).alt.trim() : '';
+      element.setAttribute('aria-label', alt ? `Ampliar: ${alt}` : 'Ampliar imagen');
+      element.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        createLightbox(element, index);
+      });
+
       // Añadir listener con capture para asegurar que se ejecute primero
       element.addEventListener('click', (e) => {
         e.preventDefault();

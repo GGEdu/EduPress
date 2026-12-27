@@ -196,7 +196,7 @@ function trapTab(e: KeyboardEvent): void {
 
 // Manejo de teclado
 // Elementos que usan el teclado por su cuenta: campos, botones, enlaces y pestañas.
-const CONTROLES = 'input, textarea, select, button, a[href], summary, [role="tab"], [contenteditable="true"]'
+const CONTROLES = 'input, textarea, select, button, a[href], summary, [role="button"], [role="tab"], [contenteditable="true"]'
 
 const handleKeyDown = (e: KeyboardEvent) => {
   if (!props.isOpen) return
@@ -412,19 +412,23 @@ onBeforeUnmount(() => {
 .slide-lightbox-content :deep(.slide) {
   width: 100%;
   max-width: 100%;
-  height: 100%;
+  /* Al menos la altura del escenario; si el contenido es más alto, crece hacia abajo
+     (safe centra sin cortar la parte de arriba, que el desplazamiento no alcanza). */
+  min-height: 100%;
+  height: auto;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: center;
+  justify-content: safe center;
   box-sizing: border-box;
   background: var(--custom-gradient-bg-soft);
   padding: clamp(2rem, 5vh, 4rem) clamp(2rem, 5vw, 4rem);
   border-radius: var(--slide-border-radius);
   border: var(--custom-border-width-thin) solid var(--vp-c-divider);
   box-shadow: none !important;
-  min-height: auto;
   position: relative;
+  /* La letra crece con el escenario: la base es un 2,6 % de su altura. Los títulos y el texto van en em. */
+  font-size: clamp(1rem, 2.6cqh, 2.25rem);
   overflow: visible;
   cursor: auto !important;
   transform: none !important;
@@ -569,6 +573,13 @@ onBeforeUnmount(() => {
 /* ============================================================================
  * Contenido de la diapositiva en pantalla completa
  * ============================================================================ */
+
+.slide-lightbox-content :deep(.slide h1) { font-size: 2.1em; }
+.slide-lightbox-content :deep(.slide h2) { font-size: 1.8em; }
+.slide-lightbox-content :deep(.slide h3) { font-size: 1.4em; }
+.slide-lightbox-content :deep(.slide h4) { font-size: 1.2em; }
+.slide-lightbox-content :deep(.slide p),
+.slide-lightbox-content :deep(.slide li) { font-size: 1em; }
 
 .slide-lightbox-content :deep(.slide:not(.slide--lienzo) img) {
   max-height: 90vh;
