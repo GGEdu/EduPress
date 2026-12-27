@@ -579,6 +579,8 @@ export function attachLightboxListeners(): void {
   // Añadir event listeners a cada elemento
   let newAttachments = 0;
   allImages.forEach((element, index) => {
+    // Una imagen dentro de un enlace lleva a su enlace: no se amplía.
+    if (element.closest('a')) return;
     if (!element.getAttribute('data-lightbox-attached')) {
       element.setAttribute('data-lightbox-attached', 'true');
       (element as HTMLElement).style.cursor = 'pointer';

@@ -195,8 +195,16 @@ function trapTab(e: KeyboardEvent): void {
 }
 
 // Manejo de teclado
+// Elementos que usan el teclado por su cuenta: campos, botones, enlaces y pestañas.
+const CONTROLES = 'input, textarea, select, button, a[href], summary, [role="tab"], [contenteditable="true"]'
+
 const handleKeyDown = (e: KeyboardEvent) => {
   if (!props.isOpen) return
+  // Una imagen ampliada encima tiene sus propias teclas: Escape cierra solo la imagen.
+  if (document.querySelector('.image-lightbox-overlay') && e.key !== 'Tab') return
+  // Con el foco en un control, las flechas, Inicio, Fin y Espacio son del control, no de la presentación.
+  const enControl = (document.activeElement as HTMLElement | null)?.closest?.(CONTROLES) != null
+  if (enControl && e.key !== 'Escape' && e.key !== 'Tab') return
 
   switch (e.key) {
     case 'Escape':
