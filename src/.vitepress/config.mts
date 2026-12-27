@@ -7,6 +7,7 @@ import type Token from 'markdown-it/lib/token.mjs'
 import { tabsMarkdownPlugin } from 'vitepress-plugin-tabs'
 import container from 'markdown-it-container'
 import { escapeTitle, lienzoContainers, notasPlugin } from './lienzo'
+import { actividadesExe } from './actividades-exe'
 import { avisoDobleDolarPlugin, formulasSeguras, OPCIONES_MATEMATICAS } from './matematicas'
 
 // ── Importar desde config/ ─────────────────────────────────────────────────
@@ -346,6 +347,9 @@ const notasEnDesarrollo = {
   },
 }
 
+// Actividades importadas de eXeLearning (actividades-exe.ts): una web sin ellas no lleva nada de esto.
+const exe = actividadesExe({ vitepress: fileURLToPath(new URL('.', import.meta.url)), base: basePath, lang: PROJECT.lang })
+
 // ── Exportar configuración VitePress ───────────────────────────────────────
 export default defineConfig({
   base:   basePath,
@@ -355,9 +359,10 @@ export default defineConfig({
   buildEnd(siteConfig) {
     const origen = fileURLToPath(new URL('./config/notas.json', import.meta.url))
     if (existsSync(origen)) copyFileSync(origen, join(siteConfig.outDir, 'notas.json'))
+    exe.alCompilar(siteConfig.outDir)
   },
   vite: {
-    plugins: [notasEnDesarrollo],
+    plugins: [notasEnDesarrollo, exe.enDesarrollo],
     build: {
       // El proyecto incluye bundles grandes (Mermaid/slides); elevamos el umbral
       // para evitar ruido en CI sin alterar el resultado de compilación.
@@ -385,6 +390,7 @@ export default defineConfig({
       md.use(...tipBoxContainer)
       md.use(...noteBoxContainer)
       md.use(...accentBoxContainer)
+      md.use(exe.markdown)
       // Diapositivas libres (lienzo.ts y theme/css/lienzo.css).
       for (const plugin of lienzoContainers(basePath)) md.use(...plugin)
       md.use(notasPlugin)
