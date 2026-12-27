@@ -32,7 +32,7 @@ https://tu-usuario.github.io/mi-curso/
 ## Checklist antes del primer despliegue
 
 - [ ] `npm install` ejecutado sin errores
-- [ ] `./start-project.sh` arranca y la URL es accesible
+- [ ] `npm run docs:dev` arranca y la URL es accesible
 - [ ] Logos copiados a `src/public/img/`
 - [ ] `siteTitle` actualizado en `units.json`
 - [ ] `copyright` y `license` actualizados en `config/project.ts`
@@ -58,12 +58,14 @@ https://tu-usuario.github.io/mi-curso/
 
 ```bash
 # Desarrollo con hot reload
-./start-project.sh
 npm run docs:dev
 
 # Preview de lo que se verá en producción
-./start-project.sh preview
+npm run docs:build
 npm run docs:preview
+
+# Con Docker, en lugar de npm
+./start-project.sh
 
 # Build para despliegue
 npm run docs:build

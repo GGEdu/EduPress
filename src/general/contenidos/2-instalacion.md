@@ -22,8 +22,8 @@ aside: true
 ### Verificar instalación
 
 ```bash
-node --version     # v16 o superior
-npm --version      # 8 o superior
+node --version     # v20 o superior
+npm --version      # 10 o superior
 git --version      # cualquier versión reciente
 ```
 
@@ -44,40 +44,38 @@ ls -la src/
 
 ## Arrancar el servidor
 
-### Opción A: Scripts automáticos (recomendado)
+### Opción A: con npm (recomendada, sin Docker)
 
 ```bash
-./start-project.sh          # Inicia servidor de desarrollo
+npm run docs:dev      # Desarrollo con recarga automática → http://localhost:5173/EduPress/
+```
+
+Para revisar la web tal como se publicará:
+
+```bash
+npm run docs:build    # Construye la web en docs/
+npm run docs:preview  # Sirve la web construida → http://localhost:4173/EduPress/
+```
+
+Para parar el servidor, pulsa `Ctrl+C` en la terminal.
+
+### Opción B: con Docker
+
+Requiere Docker y Docker Compose instalados previamente. Los scripts gestionan los puertos y evitan conflictos:
+
+```bash
+./start-project.sh          # Inicia el servidor de desarrollo con Docker
 ./status-project.sh         # Ver URL de acceso y estado
-./stop-project.sh           # Detener servidor
+./stop-project.sh           # Detener el servidor
 
 ./start-project.sh preview  # Preview de producción (opcional)
 ```
 
-Los scripts gestionan puertos automáticamente y evitan conflictos.
-
-### Opción B: npm directo
-
-```bash
-npm run docs:dev      # Desarrollo con hot reload → http://localhost:5173/EduPress/
-npm run docs:preview  # Preview producción → http://localhost:4173/EduPress/
-npm run docs:build    # Construir para despliegue
-```
-
-### Opción C: Docker
-
-Requiere Docker y Docker Compose instalados previamente.
-
-```bash
-docker compose up vitepress
-# → http://localhost:5173/EduPress/
-```
-
-Si no tienes Docker instalado, usa la Opción A o B.
+Sin los scripts: `docker compose up vitepress` → http://localhost:5173/EduPress/
 
 ## Primera verificación
 
-Tras `./start-project.sh` debería aparecer una URL similar a:
+Tras `npm run docs:dev` (o `./start-project.sh`) debería aparecer una URL similar a:
 
 ```
   ➜  Local:   http://localhost:5173/EduPress/

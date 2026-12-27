@@ -49,15 +49,15 @@ npm install
 ### Arrancar
 
 ```bash
+npm run docs:dev            # → http://localhost:5173/EduPress/
+```
+
+Con Docker (requiere Docker y Docker Compose instalados):
+
+```bash
 ./start-project.sh          # Inicia servidor de desarrollo
 ./status-project.sh         # Ver URL de acceso
 ./stop-project.sh           # Detener
-```
-
-O directamente:
-
-```bash
-npm run docs:dev            # → http://localhost:5173/EduPress/
 ```
 
 ---

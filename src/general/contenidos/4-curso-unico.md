@@ -29,7 +29,7 @@ cd mi-curso
 npm install
 
 # Arranca el servidor de desarrollo
-./start-project.sh
+npm run docs:dev
 ```
 
 Abre la URL que aparece en la terminal (normalmente `http://localhost:5173/EduPress/`). Verás la pantalla de inicio de la plantilla.

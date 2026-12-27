@@ -150,7 +150,7 @@ Organiza contenido alternativo en pestañas sin que ocupe doble espacio:
 == macOS / Linux
 \```bash
 npm install
-./start-project.sh
+npm run docs:dev
 \```
 
 == Windows
