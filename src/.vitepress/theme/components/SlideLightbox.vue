@@ -195,16 +195,17 @@ function trapTab(e: KeyboardEvent): void {
 }
 
 // Manejo de teclado
-// Elementos que usan el teclado por su cuenta: campos, botones, enlaces y pestañas.
-const CONTROLES = 'input, textarea, select, button, a[href], summary, [role="button"], [role="tab"], [contenteditable="true"]'
+// Campos y pestañas usan todas las teclas; los botones y enlaces, solo Espacio (con las flechas se sigue pasando).
+const CAMPOS = 'input, textarea, select, [role="tab"], [contenteditable="true"]'
+const BOTONES = 'button, a[href], summary, [role="button"]'
 
 const handleKeyDown = (e: KeyboardEvent) => {
   if (!props.isOpen) return
   // Una imagen ampliada encima tiene sus propias teclas: Escape cierra solo la imagen.
   if (document.querySelector('.image-lightbox-overlay') && e.key !== 'Tab') return
-  // Con el foco en un control, las flechas, Inicio, Fin y Espacio son del control, no de la presentación.
-  const enControl = (document.activeElement as HTMLElement | null)?.closest?.(CONTROLES) != null
-  if (enControl && e.key !== 'Escape' && e.key !== 'Tab') return
+  const activo = document.activeElement
+  if (activo?.closest(CAMPOS) && e.key !== 'Escape' && e.key !== 'Tab') return
+  if (activo?.closest(BOTONES) && e.key === ' ') return
 
   switch (e.key) {
     case 'Escape':
@@ -401,7 +402,8 @@ onBeforeUnmount(() => {
   box-shadow: var(--custom-shadow-2xl);
   animation: slideIn 0.3s ease;
   display: flex;
-  align-items: center;
+  /* safe: una diapositiva más alta que el escenario empieza arriba y se desplaza entera. */
+  align-items: safe center;
   justify-content: center;
   border: var(--custom-border-width-thin) solid var(--vp-c-divider);
   container-type: size;
@@ -454,6 +456,7 @@ onBeforeUnmount(() => {
 .slide-lightbox-content :deep(.slide.slide--lienzo) {
   display: block;
   width: min(100cqw, calc(100cqh * 16 / 9));
+  min-height: 0;
   height: auto;
   padding: 0;
   border: 0;
