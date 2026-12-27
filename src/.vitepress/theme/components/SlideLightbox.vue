@@ -195,8 +195,17 @@ function trapTab(e: KeyboardEvent): void {
 }
 
 // Manejo de teclado
+// Campos y pestañas usan todas las teclas; los botones y enlaces, solo Espacio (con las flechas se sigue pasando).
+const CAMPOS = 'input, textarea, select, [role="tab"], [contenteditable="true"]'
+const BOTONES = 'button, a[href], summary, [role="button"]'
+
 const handleKeyDown = (e: KeyboardEvent) => {
   if (!props.isOpen) return
+  // Una imagen ampliada encima tiene sus propias teclas: Escape cierra solo la imagen.
+  if (document.querySelector('.image-lightbox-overlay') && e.key !== 'Tab') return
+  const activo = document.activeElement
+  if (activo?.closest(CAMPOS) && e.key !== 'Escape' && e.key !== 'Tab') return
+  if (activo?.closest(BOTONES) && e.key === ' ') return
 
   switch (e.key) {
     case 'Escape':
@@ -393,7 +402,8 @@ onBeforeUnmount(() => {
   box-shadow: var(--custom-shadow-2xl);
   animation: slideIn 0.3s ease;
   display: flex;
-  align-items: center;
+  /* safe: una diapositiva más alta que el escenario empieza arriba y se desplaza entera. */
+  align-items: safe center;
   justify-content: center;
   border: var(--custom-border-width-thin) solid var(--vp-c-divider);
   container-type: size;
@@ -404,19 +414,23 @@ onBeforeUnmount(() => {
 .slide-lightbox-content :deep(.slide) {
   width: 100%;
   max-width: 100%;
-  height: 100%;
+  /* Al menos la altura del escenario; si el contenido es más alto, crece hacia abajo
+     (safe centra sin cortar la parte de arriba, que el desplazamiento no alcanza). */
+  min-height: 100%;
+  height: auto;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: center;
+  justify-content: safe center;
   box-sizing: border-box;
   background: var(--custom-gradient-bg-soft);
   padding: clamp(2rem, 5vh, 4rem) clamp(2rem, 5vw, 4rem);
   border-radius: var(--slide-border-radius);
   border: var(--custom-border-width-thin) solid var(--vp-c-divider);
   box-shadow: none !important;
-  min-height: auto;
   position: relative;
+  /* La letra crece con el escenario: la base es un 2,6 % de su altura. Los títulos y el texto van en em. */
+  font-size: clamp(1rem, 2.6cqh, 2.25rem);
   overflow: visible;
   cursor: auto !important;
   transform: none !important;
@@ -442,6 +456,7 @@ onBeforeUnmount(() => {
 .slide-lightbox-content :deep(.slide.slide--lienzo) {
   display: block;
   width: min(100cqw, calc(100cqh * 16 / 9));
+  min-height: 0;
   height: auto;
   padding: 0;
   border: 0;
@@ -561,6 +576,13 @@ onBeforeUnmount(() => {
 /* ============================================================================
  * Contenido de la diapositiva en pantalla completa
  * ============================================================================ */
+
+.slide-lightbox-content :deep(.slide h1) { font-size: 2.1em; }
+.slide-lightbox-content :deep(.slide h2) { font-size: 1.8em; }
+.slide-lightbox-content :deep(.slide h3) { font-size: 1.4em; }
+.slide-lightbox-content :deep(.slide h4) { font-size: 1.2em; }
+.slide-lightbox-content :deep(.slide p),
+.slide-lightbox-content :deep(.slide li) { font-size: 1em; }
 
 .slide-lightbox-content :deep(.slide:not(.slide--lienzo) img) {
   max-height: 90vh;

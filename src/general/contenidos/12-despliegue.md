@@ -32,7 +32,7 @@ https://tu-usuario.github.io/mi-curso/
 ## Checklist antes del primer despliegue
 
 - [ ] `npm install` ejecutado sin errores
-- [ ] `./start-project.sh` arranca y la URL es accesible
+- [ ] `npm run docs:dev` arranca y la URL es accesible
 - [ ] Logos copiados a `src/public/img/`
 - [ ] `siteTitle` actualizado en `units.json`
 - [ ] `copyright` y `license` actualizados en `config/project.ts`
@@ -48,7 +48,7 @@ https://tu-usuario.github.io/mi-curso/
 | Puerto 5173 en uso | `./stop-project.sh` y vuelve a `./start-project.sh` |
 | Imágenes no cargan | Verifica que la ruta empiece con `/img/...` (absoluta, desde `public/`) |
 | Cambios no aparecen | Recarga limpia: `Ctrl+Shift+R` (borra caché del navegador) |
-| Build fallido con dead links | Revisa rutas en `units.json`: deben existir los archivos `.md` correspondientes |
+| Build fallido con dead links | Revisa los `link` de la barra lateral en `units.json`: deben existir los archivos `.md`. El build no avisa de los enlaces del menú superior |
 | `#center` no funciona en imagen | El sufijo va en el `alt`, no en el `src`: `![descripción #center](/img/...)` |
 | Navbar no actualiza tras cambios | Reinicia el servidor: `./stop-project.sh` + `./start-project.sh` |
 | Parallax no aparece | Verifica que la clase esté declarada en `ejer_imgs.css` con `background-image` |
@@ -58,12 +58,14 @@ https://tu-usuario.github.io/mi-curso/
 
 ```bash
 # Desarrollo con hot reload
-./start-project.sh
 npm run docs:dev
 
 # Preview de lo que se verá en producción
-./start-project.sh preview
+npm run docs:build
 npm run docs:preview
+
+# Con Docker, en lugar de npm
+./start-project.sh
 
 # Build para despliegue
 npm run docs:build

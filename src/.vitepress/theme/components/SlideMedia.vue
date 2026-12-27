@@ -11,6 +11,9 @@
 
 import { computed } from 'vue'
 import { DEFAULT_SLIDE_MEDIA } from '../config/slideMedia'
+import { conBase } from '../utils/rutas'
+
+const base = import.meta.env.BASE_URL
 
 const props = defineProps({
   /** URL de la imagen a mostrar */
@@ -104,7 +107,7 @@ const imageStyle = computed(() => ({
     class="media-container"
     :style="containerStyle">
     <img 
-      :src="imageSrc" 
+      :src="conBase(imageSrc, base)" 
       :alt="imageAlt" 
       class="media-image"
       :style="imageStyle" />

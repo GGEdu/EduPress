@@ -57,7 +57,7 @@
 .vp-doc h3,
 .vp-doc h4,
 .vp-doc h5 {
-  color: var(--vp-c-brand);
+  color: var(--custom-brand-text);
 }
 
 .vp-doc h1 {
@@ -169,7 +169,6 @@
   height: 60px;
   margin: 1rem;
   transition: transform 0.3s ease;
-  animation: floatAnimation 3s ease-in-out infinite;
   filter: var(--custom-shadow-filter-light);
 }
 
@@ -260,8 +259,9 @@
 */
 
 .vp-doc ul li a {
-  text-decoration: none;
-  color: var(--vp-c-text-1);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  color: var(--custom-brand-text);
   transition: color var(--custom-duration-base) var(--custom-ease-out);
 }
 /*
@@ -318,10 +318,11 @@
 
 /* Enlaces y Navegación */
 .vp-doc a {
-  color: var(--vp-c-brand);
-  text-decoration: none;
+  color: var(--custom-brand-text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
   transition: color 0.3s ease, background-color 0.3s ease;
-  padding: 0.2em 0.4em;
+  padding: 0.2em 0.1em;
   border-radius: 4px;
 }
 
@@ -332,6 +333,11 @@
 
 /* Responsive design */
 @media (max-width: 768px) {
+  /* En una columna estrecha el justificado abre huecos entre palabras. */
+  .vp-doc {
+    text-align: left;
+  }
+
   .vp-doc h1 {
     font-size: 2rem;
   }

@@ -81,8 +81,17 @@ Si expandes una presentación o clickeas una imagen nativa, puedes utilizar los 
 
 Al renderizar la presentación vía `<SlidesViewer>`, verás que las diapositivas inicialmente actúan como un **bloque incrustado** en la página. Sin embargo, este componente provee controles automáticos.
 
-- **Modo Pantalla Completa:** En la parte inferior derecha de cada presentación incrustada verás un icono de expansión (⛶). Si lo pulsas, la diapositiva cambiará a un diseño *Lightbox Fullscreen* bloqueando el avance en del scroll del sitio.
-- **Navegación Táctil y Teclado:** Utiliza las flechas `←` y `→` de tu teclado para moverte entre la diapositiva, o las flechas de navegación visuales a izquierda y derecha.
+- **Modo Pantalla Completa:** En la parte superior derecha de la presentación hay un botón de texto «Ver en pantalla completa». La diapositiva pasa a ocupar la pantalla y se bloquea el desplazamiento de la página.
+- **Teclado:** con la presentación abierta, estas teclas la controlan:
+
+| Tecla | Qué hace |
+|---|---|
+| `→`, `↓` o `Espacio` | Diapositiva siguiente |
+| `←` o `↑` | Diapositiva anterior |
+| `Inicio` / `Fin` | Primera / última diapositiva |
+| `Escape` | Cierra la presentación (o la imagen ampliada, si hay una abierta) |
+
+Con el foco en un botón o en un campo, el teclado es del botón o del campo.
 
 ## 🖼️ Diapositivas de imagen completa
 

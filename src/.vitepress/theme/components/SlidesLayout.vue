@@ -77,6 +77,8 @@ onMounted(async () => {
 
   // Wait for VitePress to finish rendering the content
   await new Promise(resolve => setTimeout(resolve, 800))
+  // Si se cambió de página durante la espera, el componente ya no está en pantalla.
+  if (!contentRef.value || !containerRef.value) return
 
   // We look for where the `<hr>` tags actually are to find the true container of markdown blocks.
   let sourceEl = contentRef.value

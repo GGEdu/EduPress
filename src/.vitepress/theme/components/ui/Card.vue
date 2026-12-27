@@ -28,6 +28,9 @@
  */
 
 import { computed } from 'vue'
+import { conBase } from '../../utils/rutas'
+
+const base = import.meta.env.BASE_URL
 
 const props = defineProps({
   /**
@@ -179,7 +182,7 @@ const handleClick = (event) => {
       <slot name="media">
         <img
           v-if="image"
-          :src="image"
+          :src="conBase(image, base)"
           :alt="imageAlt || title || 'Imagen de tarjeta'"
           class="card-image"
           loading="lazy"

@@ -173,49 +173,49 @@ export function useContentBox(props: ContentBoxProps): UseContentBoxReturn {
       bg: 'var(--vp-c-brand-soft)',
       border: 'var(--vp-c-brand)',
       text: 'var(--vp-c-text-1)',
-      title: 'var(--vp-c-brand)'
+      title: 'var(--custom-brand-text)'
     },
     success: {
       bg: 'var(--custom-gradient-tip)',
       border: 'var(--vp-c-tip)',
       text: 'var(--vp-c-text-1)',
-      title: 'var(--vp-c-tip)'
+      title: 'var(--vp-c-tip-text)'
     },
     warning: {
       bg: 'var(--custom-gradient-warning)',
       border: 'var(--vp-c-warning)',
       text: 'var(--vp-c-text-1)',
-      title: 'var(--vp-c-warning)'
+      title: 'var(--vp-c-warning-text)'
     },
     danger: {
       bg: 'var(--custom-gradient-important)',
       border: 'var(--vp-c-important)',
       text: 'var(--vp-c-text-1)',
-      title: 'var(--vp-c-important)'
+      title: 'var(--vp-c-important-text)'
     },
     info: {
       bg: 'var(--custom-gradient-info)',
       border: 'var(--vp-c-note)',
       text: 'var(--vp-c-text-1)',
-      title: 'var(--vp-c-note)'
+      title: 'var(--vp-c-note-text)'
     },
     note: {
       bg: 'var(--custom-gradient-note)',
       border: 'var(--vp-c-note)',
       text: 'var(--vp-c-text-1)',
-      title: 'var(--vp-c-note)'
+      title: 'var(--vp-c-note-text)'
     },
     tip: {
       bg: 'var(--custom-gradient-tip)',
       border: 'var(--vp-c-tip)',
       text: 'var(--vp-c-text-1)',
-      title: 'var(--vp-c-tip)'
+      title: 'var(--vp-c-tip-text)'
     },
     important: {
       bg: 'var(--custom-gradient-important)',
       border: 'var(--vp-c-important)',
       text: 'var(--vp-c-text-1)',
-      title: 'var(--vp-c-important)'
+      title: 'var(--vp-c-important-text)'
     }
   }
 
@@ -253,7 +253,7 @@ export function useContentBox(props: ContentBoxProps): UseContentBoxReturn {
 
   // Estilos del contenedor
   const containerStyle = computed<CSSProperties>(() => ({
-    backgroundColor: colors.value.bg,
+    background: colors.value.bg,
     borderLeftColor: colors.value.border,
     borderLeftWidth: props.bordered ? 'var(--box-border-width)' : '0',
     borderLeftStyle: 'solid',

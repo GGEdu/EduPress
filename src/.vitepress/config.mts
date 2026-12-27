@@ -14,6 +14,7 @@ import { avisoDobleDolarPlugin, formulasSeguras, OPCIONES_MATEMATICAS } from './
 // Este archivo (config.mts) no necesita modificarse habitualmente.
 import { PROJECT } from './config/project'
 import { COLORS }  from './config/colors'
+import { textosSobreColor, tonoLegible } from './contraste'
 import { LOGOS, getDarkLogoPath } from './config/logos'
 import { UNITS, getAllUnitsArray } from './config/units'
 import { getNavbarForUnit, getSidebarForUnit, construirUnitNavbars, unitMenuDe } from './unitHelpers'
@@ -72,10 +73,22 @@ function buildCssVars(): string {
   const l = COLORS.light
   const d = COLORS.dark
   const t = COLORS.typography
+  // Textos (enlaces, títulos, menú activo, foco y texto secundario) con 4,5:1 sobre los fondos donde se leen.
+  // El tono es el de la paleta, más oscuro (claro) o más claro (oscuro) solo si hace falta, así que
+  // funciona también con un fichero de paleta antiguo, sin la clave brandTextAccessible.
+  const fondosClaros = [l.bg, l.bgSoft, l.bgAlt, l.codeBg, '#FFFFFF']
+  const fondosOscuros = [d.bg, d.bgSoft, d.bgAlt, d.codeBg]
+  const marcaClaro = tonoLegible((l as { brandTextAccessible?: string }).brandTextAccessible ?? l.brand, fondosClaros)
+  const marcaOscuro = tonoLegible(d.brand1, fondosOscuros, 4.5, 'aclarar')
+  const text2Claro = tonoLegible(l.text2, fondosClaros)
+  const text2Oscuro = tonoLegible(d.text2, fondosOscuros, 4.5, 'aclarar')
+  const sobreColor = (paleta: object) =>
+    Object.entries(textosSobreColor(paleta as Record<string, string>, l as Record<string, string>)).map(([k, v]) => `  ${k}: ${v};`).join('\n')
   return `
 :root {
   --vp-c-brand:           ${l.brand};
-  --vp-c-brand-1:         ${l.brand1};
+  --custom-brand-text:    ${marcaClaro};
+  --vp-c-brand-1:         ${marcaClaro};
   --vp-c-brand-2:         ${l.brand2};
   --vp-c-brand-3:         ${l.brand3};
   --vp-c-brand-soft:      ${l.brandSoft};
@@ -84,7 +97,7 @@ function buildCssVars(): string {
   --vp-c-bg-alt:          ${l.bgAlt};
   --vp-c-bg-mute:         ${l.codeBg};
   --vp-c-text-1:          ${l.text1};
-  --vp-c-text-2:          ${l.text2};
+  --vp-c-text-2:          ${text2Claro};
   --vp-c-text-3:          ${l.text3};
   --vp-c-divider:         ${l.divider};
   --custom-brand-light:   ${l.brandLight};
@@ -129,11 +142,14 @@ function buildCssVars(): string {
   --custom-color-dark:             ${l.colorDark};
   --custom-text-on-gradient:       ${l.textOnGradient};
   --custom-text-on-gradient-dark:  ${l.textOnGradientDark};
+  --vp-button-brand-active-bg:     ${l.brand2};
+${sobreColor(l)}
   --custom-bg-brand-subtle:        ${l.bgBrandSubtle};
 }
 .dark {
   --vp-c-brand:           ${d.brand};
-  --vp-c-brand-1:         ${d.brand1};
+  --custom-brand-text:    ${marcaOscuro};
+  --vp-c-brand-1:         ${marcaOscuro};
   --vp-c-brand-2:         ${d.brand2};
   --vp-c-brand-3:         ${d.brand3};
   --vp-c-brand-soft:      ${d.brandSoft};
@@ -142,7 +158,7 @@ function buildCssVars(): string {
   --vp-c-bg-alt:          ${d.bgAlt};
   --vp-c-bg-mute:         ${d.codeBg};
   --vp-c-text-1:          ${d.text1};
-  --vp-c-text-2:          ${d.text2};
+  --vp-c-text-2:          ${text2Oscuro};
   --vp-c-text-3:          ${d.text3};
   --vp-c-divider:         ${d.divider};
   --custom-brand-light:   ${d.brandLight};
@@ -159,6 +175,8 @@ function buildCssVars(): string {
   --custom-color-dark:    ${d.colorDark};
   --custom-text-on-gradient:      ${d.textOnGradient};
   --custom-text-on-gradient-dark: ${d.textOnGradientDark};
+  --vp-button-brand-active-bg:    ${d.brand2};
+${sobreColor(d)}
   --custom-bg-brand-subtle:       ${d.bgBrandSubtle};
 }`
 }
@@ -386,6 +404,20 @@ export default defineConfig({
         siteTitle: primaryUnit.siteTitle,
         outline: { label: 'En esta página', level: [2, 3] },
         docFooter: { prev: 'Anterior', next: 'Siguiente' },
+        // Textos del tema en castellano (por defecto salen en inglés). La etiqueta visible y la
+        // accesible del enlace son la misma, para que el control por voz lo encuentre.
+        notFound: {
+          title: 'Página no encontrada',
+          quote: 'El enlace puede estar roto o la página puede haberse movido. Usa el menú o vuelve al inicio.',
+          linkText: 'Volver al inicio',
+          linkLabel: 'Volver al inicio',
+        },
+        sidebarMenuLabel: 'Menú',
+        returnToTopLabel: 'Volver arriba',
+        skipToContentLabel: 'Saltar al contenido',
+        darkModeSwitchLabel: 'Apariencia',
+        darkModeSwitchTitle: 'Cambiar a modo oscuro',
+        lightModeSwitchTitle: 'Cambiar a modo claro',
         nav: navbar,
       }
     },

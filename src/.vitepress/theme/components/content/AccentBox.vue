@@ -164,6 +164,9 @@ const accentStyle = computed(() => {
   const sizing = sizeMap[props.size]
   return {
     background: gradientMap[props.gradient],
+    // Texto claro u oscuro según el fondo (contraste.ts).
+    '--accent-text': `var(--custom-accent-text-${props.gradient})`,
+    '--accent-shadow': `var(--custom-accent-shadow-${props.gradient})`,
     padding: sizing.padding,
     fontSize: sizing.fontSize,
     borderRadius: sizing.borderRadius
@@ -201,8 +204,8 @@ const accentStyle = computed(() => {
  * ============================================================================ */
 
 .accent-box {
-  color: var(--custom-text-on-gradient);
-  text-shadow: var(--custom-text-shadow-gradient);
+  color: var(--accent-text);
+  text-shadow: var(--accent-shadow);
   margin: var(--box-margin);
   box-shadow: var(--custom-shadow-md);
   transition: var(--custom-transition-medium);
@@ -223,8 +226,8 @@ const accentStyle = computed(() => {
 .accent-box :deep(strong),
 .accent-box :deep(em),
 .accent-box :deep(div) {
-  color: var(--custom-text-on-gradient);
-  text-shadow: var(--custom-text-shadow-gradient);
+  color: var(--accent-text);
+  text-shadow: var(--accent-shadow);
 }
 
 /* Efecto hover */
@@ -343,7 +346,7 @@ const accentStyle = computed(() => {
 }
 
 .accent-content :deep(a) {
-  color: white;
+  color: inherit;
   text-decoration: underline;
   text-underline-offset: 2px;
   transition: var(--custom-transition-fast);
@@ -356,7 +359,7 @@ const accentStyle = computed(() => {
 
 .accent-content :deep(code) {
   background: var(--custom-overlay-light);
-  color: white;
+  color: inherit;
   padding: var(--code-padding);
   border-radius: var(--code-border-radius);
   font-family: var(--vp-font-family-mono);

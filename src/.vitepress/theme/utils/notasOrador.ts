@@ -2,6 +2,7 @@
 // pide la frase del curso, descifra en el navegador cada `::: notas` y muestra el texto
 // debajo de su diapositiva. Sin «Recordar»: la frase se pide cada vez y nada se guarda.
 // El formato del cifrado está en notasCrypto.ts.
+import type { Router } from 'vitepress'
 import {
   descifrarNota,
   desenvolverLlave,
@@ -26,14 +27,22 @@ let instalado = false
 const pideNotas = (): boolean => new URLSearchParams(window.location.search).has('notas')
 
 /** Instala el observador una sola vez: las diapositivas aparecen tras el procesado de SlidesViewer. */
-export function initNotasOrador(): void {
+export function initNotasOrador(router: Router): void {
   if (instalado || typeof window === 'undefined') return
   instalado = true
-  new MutationObserver(sincronizar).observe(document.body, { childList: true, subtree: true })
-  window.addEventListener('vitepress:afterRouteChanged', () => {
+  // Cualquier cambio de página (enlace, atrás o adelante) pasa por loadPage: ahí se bloquea
+  // antes de pintar la página nueva. Cada gancho admite una sola función: se encadena con la que hubiera.
+  const antesDeCargar = router.onBeforePageLoad
+  router.onBeforePageLoad = async (to) => {
     bloquear(false)
+    return antesDeCargar?.(to)
+  }
+  const despuesDeCambiar = router.onAfterRouteChange
+  router.onAfterRouteChange = async (to) => {
     sincronizar()
-  })
+    return despuesDeCambiar?.(to)
+  }
+  new MutationObserver(sincronizar).observe(document.body, { childList: true, subtree: true })
   sincronizar()
 }
 

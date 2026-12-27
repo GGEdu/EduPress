@@ -329,8 +329,40 @@ export const NOTAS_FORMAT = /^v1:[A-Za-z0-9_-]+:[A-Za-z0-9_-]+$/
  */
 const TEXT_BLOCKS = ['container_notas_open', 'container_video_open']
 
-function collectBlockTexts(state: { tokens: Token[] }): void {
-  const tokens = state.tokens
+/** Lo que hace falta para decir en qué fichero y línea está un error. */
+interface EstadoPagina {
+  tokens: Token[]
+  src?: string
+  env?: { relativePath?: string }
+}
+
+/**
+ * Para un bloque de notas mal escrito, el build se para: si no, su texto se publicaría
+ * como párrafo a la vista de todos. El mensaje dice dónde y cómo se escribe.
+ */
+function fallaNotas(estado: EstadoPagina, linea: number, motivo: string): never {
+  const donde = `${estado.env?.relativePath ?? 'una página'}, línea ${linea}`
+  throw new Error(
+    `[EduPress] ${donde}: ${motivo} Un bloque de notas se escribe con "::: notas" en su propia línea, ` +
+    'el texto cifrado que da EduPress Studio y ":::" de cierre, sin otros bloques dentro.',
+  )
+}
+
+/** `::: Notas`, `::: nota` o `::: notas:` no abren el bloque de notas: se toman por un error. */
+function comprobarNombresDeNotas(estado: EstadoPagina): void {
+  for (const token of estado.tokens) {
+    if (token.type !== 'inline' || !token.map) continue
+    const nombre = /^:{3,}\s*(\S+)/.exec(token.content)?.[1]
+    if (nombre === undefined || nombre === 'notas') continue
+    if (['nota', 'notas'].includes(nombre.toLowerCase().replace(/:+$/, ''))) {
+      fallaNotas(estado, token.map[0] + 1, `"::: ${nombre}" no es un bloque de notas.`)
+    }
+  }
+}
+
+function collectBlockTexts(estado: EstadoPagina): void {
+  const tokens = estado.tokens
+  comprobarNombresDeNotas(estado)
   for (let i = 0; i < tokens.length; i++) {
     if (!TEXT_BLOCKS.includes(tokens[i].type)) continue
     let depth = 0
@@ -340,6 +372,17 @@ function collectBlockTexts(state: { tokens: Token[] }): void {
       if (depth < 0) break
     }
     const inner = tokens.slice(i + 1, close)
+    if (tokens[i].type === 'container_notas_open') {
+      // Sin cerrar: markdown-it cierra el bloque al final de la página, y la línea de cierre no existe.
+      const cierre = (estado.src ?? '').split('\n')[tokens[i].map?.[1] ?? -1] ?? ''
+      if (!/^\s*:{3,}\s*$/.test(cierre)) {
+        fallaNotas(estado, (tokens[i].map?.[0] ?? 0) + 1, 'El bloque de notas no está cerrado.')
+      }
+      // Un bloque dentro cierra las notas con su propio cierre: lo que sigue se publicaría.
+      if (inner.some((t) => /^container_.+_open$/.test(t.type))) {
+        fallaNotas(estado, (tokens[i].map?.[0] ?? 0) + 1, 'Las notas no pueden llevar otros bloques dentro.')
+      }
+    }
     const text = inner
       .filter((t) => t.type === 'inline' || t.type === 'fence' || t.type === 'code_block')
       .map((t) => t.content)

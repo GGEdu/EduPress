@@ -23,8 +23,11 @@ if docker compose ps | grep -q "Up"; then
     echo "🌐 URLs disponibles:"
     
     if [ -f .env ]; then
-        source .env
-        
+        # Solo los puertos: el .env no se ejecuta como código (el nombre de la carpeta llega ahí).
+        DEV_PORT=$(sed -n 's/^DEV_PORT=\([0-9]\{1,5\}\)$/\1/p' .env | head -n 1)
+        HMR_PORT=$(sed -n 's/^HMR_PORT=\([0-9]\{1,5\}\)$/\1/p' .env | head -n 1)
+        PREVIEW_PORT=$(sed -n 's/^PREVIEW_PORT=\([0-9]\{1,5\}\)$/\1/p' .env | head -n 1)
+
         # Verificar qué contenedor está corriendo
         if docker compose ps | grep -q "vitepress.*Up"; then
             echo "  🔧 Desarrollo: http://localhost:${DEV_PORT}"

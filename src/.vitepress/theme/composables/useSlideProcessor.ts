@@ -160,8 +160,11 @@ export function useSlideProcessor(
       // Buscar una imagen envuelta en <p> (comportamiento muy común en Markdown)
       for (let i = 0; i < elements.length; i++) {
         if (elements[i].tagName === 'P') {
-          const img = elements[i].querySelector('img')
-          if (img && !img.alt.includes('#center')) {
+          // Solo se saca la imagen si es la única del párrafo y no lleva enlace: si no, se quedaría
+          // sin su párrafo (y su enlace) al quitarlo.
+          const imagenes = elements[i].querySelectorAll('img')
+          const img = imagenes[0]
+          if (img && imagenes.length === 1 && !img.closest('a') && !img.alt.includes('#center')) {
             mainImage = img
             // Si el párrafo solo tenía la imagen (y espacios), vaciamos el párrafo para que no ocupe espacio visual.
             if (elements[i].textContent?.trim() === '') {

@@ -40,7 +40,7 @@ export const PROJECT = {
     icon: '/img/logo-cc.png',   // '' para no mostrar icono
   },
 
-  // Modo de exportación a PDF ('image' | 'text'). Por defecto es 'text'.
+  // Modo de exportación a PDF ('image' | 'text'). Por defecto es 'image'.
   // - 'image': Rasteriza el DOM tal cual se ve, aplicando mejoras de paginación y ahorro de tinta.
   // - 'text': Imprime usando el diálogo nativo del navegador, manteniendo el texto seleccionable.
   pdfExportMode: 'image',
@@ -90,7 +90,7 @@ Un principio clásico de diseño que EduPress aplica en su sistema de tokens:
 En la mayoría de casos, basta con modificar **dos variables**:
 
 ```ts
-// Modo claro — elige un HEX con contraste ≥ 4.5:1 sobre blanco (#FFFFFF)
+// Modo claro — color de marca para fondos y bordes; los textos usan un tono calculado con 4.5:1
 const brand = '#ed6e51'
 
 // Modo oscuro — puede ser el mismo o una versión más clara/saturada
@@ -113,7 +113,7 @@ EduPress cumple por defecto con los niveles de contraste mínimos de WCAG 2.1:
 | Texto grande (≥ 18px o ≥ 14px negrita) | **3:1** | AA |
 | Texto en callouts (`:::info-box`, etc.) | **7:1** | AAA |
 
-Cuando cambies `brand`, comprueba que el color elegido supera el ratio **4.5:1** sobre fondo blanco `#FFFFFF`. El checker de WebAIM lo calcula automáticamente.
+Los enlaces, los títulos y el texto secundario se calculan a partir de `brand` (y de `darkBrand` en oscuro) hasta llegar a **4.5:1** sobre los fondos del tema. No hace falta comprobarlo a mano. Si el color elegido es muy claro, el tono de los textos será más oscuro que él.
 
 ::: info Colores de callouts — no tocar salvo necesidad
 Los colores `noteText`, `tipText`, `warningText`, `cautionText` dentro de `colors.ts` están configurados para AAA (> 7:1) sobre los fondos de cada callout. Si los cambias, verifica el contraste.

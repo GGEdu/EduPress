@@ -1,6 +1,6 @@
 // .vitepress/theme/index.ts
 import type { Theme, EnhanceAppContext } from 'vitepress'
-import { useData } from 'vitepress'
+import { useData, useRoute } from 'vitepress'
 import { h } from 'vue'
 import DefaultTheme from 'vitepress/theme'
 import { enhanceAppWithTabs } from 'vitepress-plugin-tabs/client'
@@ -54,12 +54,14 @@ export default {
   Layout: {
     setup() {
       const { frontmatter } = useData()
+      const route = useRoute()
       return () => {
         // Marca de agua de impresión (oculta en pantalla, visible solo al imprimir).
         // Se añade en ambos layouts para que cubra también la vista de diapositivas.
         const watermark = h(PrintWatermark)
         if (frontmatter.value.layout === 'slides') {
-          return [watermark, h(SlidesLayout)]
+          // Con la ruta como clave, cada presentación se monta de nuevo: no quedan las diapositivas de la anterior.
+          return [watermark, h(SlidesLayout, { key: route.path })]
         }
         // Inyectar logos institucionales en el sidebar y footer via slots
         return [
@@ -225,17 +227,7 @@ export default {
         }
       }, 1500);
 
-      initNotasOrador(); // ?notas: pide la frase y descifra las notas del orador
-      // Escucha cambios de ruta para actualizar
-      window.addEventListener('vitepress:afterRouteChanged', () => {
-        setTimeout(() => {
-          try {
-            initLightbox();
-          } catch (error) {
-            console.error('Error al reinicializar el lightbox después de cambio de ruta:', error);
-          }
-        }, 300);
-      });
+      initNotasOrador(ctx.router); // ?notas: pide la frase y descifra las notas del orador
     }
   }
 } satisfies Theme
