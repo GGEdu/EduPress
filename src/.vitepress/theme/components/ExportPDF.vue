@@ -4,6 +4,9 @@ import { withBase } from 'vitepress'
 import { PROJECT } from '../../config/project'
 
 const isGenerating = ref(false)
+const errorPdf = ref('')
+// Imagen transparente de 1 px: sustituye a las imágenes externas que no se pueden descargar.
+const IMAGEN_CAIDA = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
 const wrapperRef = ref<HTMLElement | null>(null)
 
 
@@ -58,6 +61,7 @@ const handleDownload = async () => {
   // Modo 'image': usamos html2canvas-pro + jspdf
   try {
     isGenerating.value = true
+    errorPdf.value = ''
     // Importación dinámica
     const htmlToImageModule = await import('html-to-image')
     const jsPDFModule = await import('jspdf')
@@ -79,142 +83,141 @@ const handleDownload = async () => {
 
     // 2. Forzar modo claro y desactivar transiciones
     // Esto evita que el texto quede gris/invisible al exportar desde el modo oscuro
+    // Todo lo que se cambia en la página para capturarla se deshace al final, funcione o no.
     const html = document.documentElement
     const wasDark = html.classList.contains('dark')
-    
     const style = document.createElement('style')
-    style.innerHTML = `
-      * { transition: none !important; }
-      /* Prevenir desbordamiento horizontal que rompe el cálculo de páginas */
-      pre, code, .line { 
-        white-space: pre-wrap !important; 
-        word-break: break-word !important; 
-        overflow-x: hidden !important; 
-      }
-      .vp-doc { overflow-x: hidden !important; }
-    `
-    document.head.appendChild(style)
-
-    if (wasDark) {
-      html.classList.remove('dark')
-    }
-
-    // Ahorro de tinta: Aplicar estilos inline transparentes para asegurar que sobreescriban TODO
-    // html-to-image a veces ignora las etiquetas <style> inyectadas si hay variables CSS muy específicas
     const originalStyles = new Map<HTMLElement, string>()
-    const elementsToClearBg = element.querySelectorAll<HTMLElement>('.custom-block, table tr, table th, table td, div[class*="language-"]')
-    
-    elementsToClearBg.forEach(el => {
-      originalStyles.set(el, el.style.cssText)
-      el.style.setProperty('background', 'transparent', 'important')
-      el.style.setProperty('background-color', 'transparent', 'important')
-      
-      // Asegurar que el texto en los bloques de código sea visible si le quitamos el fondo oscuro
-      if (el.className.includes('language-')) {
-        el.style.setProperty('color', '#333333', 'important')
-        const spans = el.querySelectorAll<HTMLElement>('span, code')
-        spans.forEach(span => {
-          if (!originalStyles.has(span)) {
-            originalStyles.set(span, span.style.cssText)
-          }
-          span.style.setProperty('color', '#333333', 'important')
-        })
-      }
-    })
-
-    // Forzar reflow para que los estilos apliquen instantáneamente
-    void document.body.offsetHeight
-
-    // Esperar un poco para que Vue/Navegador apliquen las clases de light-mode
-    await new Promise(resolve => setTimeout(resolve, 200))
-
-    // Asegurar que todas las imágenes estén cargadas antes de capturar
-    const images = Array.from(element.querySelectorAll('img'))
-    images.forEach(img => {
-      if (img.getAttribute('loading') === 'lazy') {
-        img.setAttribute('loading', 'eager')
-      }
-    })
-    await Promise.all(images.map(img => {
-      if (img.complete) return Promise.resolve()
-      return new Promise((resolve) => {
-        img.onload = resolve
-        img.onerror = resolve
-      })
-    }))
-
-    // 3. Preparar contenedor
     const originalPadding = element.style.padding
-    element.style.padding = '40px' // Un poco más de margen para que se vea mejor
-
-    // --- ALGORITMO DE PAGINACIÓN INTELIGENTE ---
-    // Calculamos la altura de una página A4 en píxeles del DOM
-    const A4_RATIO = 297 / 210
-    const domPageHeight = element.offsetWidth * A4_RATIO
-
-    // Seleccionar contenedores y bloques que no deben cortarse por la mitad
-    // Incluimos div[class*="language-"] para capturar los bloques de código completos
-    // e ignoramos tr/li para no romper el HTML, en su lugar empujamos el table/ul/ol padre si caben.
-    const blocks = element.querySelectorAll('h1, h2, h3, h4, h5, p, .custom-block, div[class*="language-"], details, table, img, ul, ol, blockquote')
     const spacers: HTMLDivElement[] = []
+    let imgData = ''
 
-    Array.from(blocks).forEach(block => {
-      const rect = block.getBoundingClientRect()
-      const elementRect = element.getBoundingClientRect()
-      
-      const relativeTop = rect.top - elementRect.top
-      const relativeBottom = relativeTop + rect.height
-      
-      const pageIndexTop = Math.floor(relativeTop / domPageHeight)
-      const pageIndexBottom = Math.floor(relativeBottom / domPageHeight)
-      
-      // Si el bloque empieza en una página y termina en otra, y cabe entero en una página
-      if (pageIndexTop !== pageIndexBottom && rect.height < domPageHeight) {
-        // Calculamos cuánto hay que empujarlo para que empiece en la página siguiente
-        const pushAmount = ((pageIndexBottom * domPageHeight) - relativeTop) + 20 // 20px de respiro
-        
-        // Evitamos insertar divs dentro de tablas o listas para no romper la estructura visual
-        if (block.parentNode && !['UL', 'OL', 'TBODY', 'THEAD', 'TR', 'TABLE'].includes(block.parentNode.nodeName)) {
-          const spacer = document.createElement('div')
-          spacer.style.height = `${pushAmount}px`
-          spacer.style.width = '100%'
-          spacer.style.clear = 'both'
-          block.parentNode.insertBefore(spacer, block)
-          spacers.push(spacer)
+    try {
+      style.innerHTML = `
+        * { transition: none !important; }
+        /* Prevenir desbordamiento horizontal que rompe el cálculo de páginas */
+        pre, code, .line { 
+          white-space: pre-wrap !important; 
+          word-break: break-word !important; 
+          overflow-x: hidden !important; 
         }
-      }
-    })
-    // -------------------------------------------
+        .vp-doc { overflow-x: hidden !important; }
+      `
+      document.head.appendChild(style)
 
-    // Aumentar el scale/pixelRatio para mejorar considerablemente la nitidez
-    const pixelRatio = window.devicePixelRatio > 2 ? window.devicePixelRatio : 3
-    const imgData = await htmlToImageModule.toPng(element, { 
-      pixelRatio,
-      backgroundColor: '#ffffff',
-      skipFonts: false,
-      width: element.offsetWidth,
-      height: element.offsetHeight,
-      style: {
-        margin: '0',
-        transform: 'none'
+      if (wasDark) {
+        html.classList.remove('dark')
       }
-    })
 
-    // 4. Restaurar el DOM a su estado original
-    element.style.padding = originalPadding
-    spacers.forEach(spacer => spacer.remove()) // Limpiamos los espaciadores
+      // Ahorro de tinta: Aplicar estilos inline transparentes para asegurar que sobreescriban TODO
+      // html-to-image a veces ignora las etiquetas <style> inyectadas si hay variables CSS muy específicas
+      const elementsToClearBg = element.querySelectorAll<HTMLElement>('.custom-block, table tr, table th, table td, div[class*="language-"]')
     
-    // Restaurar los fondos originales de los bloques
-    originalStyles.forEach((cssText, el) => {
-      el.style.cssText = cssText
-    })
+      elementsToClearBg.forEach(el => {
+        originalStyles.set(el, el.style.cssText)
+        el.style.setProperty('background', 'transparent', 'important')
+        el.style.setProperty('background-color', 'transparent', 'important')
+      
+        // Asegurar que el texto en los bloques de código sea visible si le quitamos el fondo oscuro
+        if (el.className.includes('language-')) {
+          el.style.setProperty('color', '#333333', 'important')
+          const spans = el.querySelectorAll<HTMLElement>('span, code')
+          spans.forEach(span => {
+            if (!originalStyles.has(span)) {
+              originalStyles.set(span, span.style.cssText)
+            }
+            span.style.setProperty('color', '#333333', 'important')
+          })
+        }
+      })
 
-    if (wasDark) {
-      html.classList.add('dark')
-    }
-    document.head.removeChild(style)
-    if (wrapperRef.value) {
-      wrapperRef.value.style.display = ''
+      // Forzar reflow para que los estilos apliquen instantáneamente
+      void document.body.offsetHeight
+
+      // Esperar un poco para que Vue/Navegador apliquen las clases de light-mode
+      await new Promise(resolve => setTimeout(resolve, 200))
+
+      // Asegurar que todas las imágenes estén cargadas antes de capturar
+      const images = Array.from(element.querySelectorAll('img'))
+      images.forEach(img => {
+        if (img.getAttribute('loading') === 'lazy') {
+          img.setAttribute('loading', 'eager')
+        }
+      })
+      await Promise.all(images.map(img => {
+        if (img.complete) return Promise.resolve()
+        return new Promise((resolve) => {
+          img.onload = resolve
+          img.onerror = resolve
+        })
+      }))
+
+      // 3. Preparar contenedor
+      element.style.padding = '40px' // Un poco más de margen para que se vea mejor
+
+      // --- ALGORITMO DE PAGINACIÓN INTELIGENTE ---
+      // Calculamos la altura de una página A4 en píxeles del DOM
+      const A4_RATIO = 297 / 210
+      const domPageHeight = element.offsetWidth * A4_RATIO
+
+      // Seleccionar contenedores y bloques que no deben cortarse por la mitad
+      // Incluimos div[class*="language-"] para capturar los bloques de código completos
+      // e ignoramos tr/li para no romper el HTML, en su lugar empujamos el table/ul/ol padre si caben.
+      const blocks = element.querySelectorAll('h1, h2, h3, h4, h5, p, .custom-block, div[class*="language-"], details, table, img, ul, ol, blockquote')
+      Array.from(blocks).forEach(block => {
+        const rect = block.getBoundingClientRect()
+        const elementRect = element.getBoundingClientRect()
+      
+        const relativeTop = rect.top - elementRect.top
+        const relativeBottom = relativeTop + rect.height
+      
+        const pageIndexTop = Math.floor(relativeTop / domPageHeight)
+        const pageIndexBottom = Math.floor(relativeBottom / domPageHeight)
+      
+        // Si el bloque empieza en una página y termina en otra, y cabe entero en una página
+        if (pageIndexTop !== pageIndexBottom && rect.height < domPageHeight) {
+          // Calculamos cuánto hay que empujarlo para que empiece en la página siguiente
+          const pushAmount = ((pageIndexBottom * domPageHeight) - relativeTop) + 20 // 20px de respiro
+        
+          // Evitamos insertar divs dentro de tablas o listas para no romper la estructura visual
+          if (block.parentNode && !['UL', 'OL', 'TBODY', 'THEAD', 'TR', 'TABLE'].includes(block.parentNode.nodeName)) {
+            const spacer = document.createElement('div')
+            spacer.style.height = `${pushAmount}px`
+            spacer.style.width = '100%'
+            spacer.style.clear = 'both'
+            block.parentNode.insertBefore(spacer, block)
+            spacers.push(spacer)
+          }
+        }
+      })
+      // -------------------------------------------
+
+      // Aumentar el scale/pixelRatio para mejorar considerablemente la nitidez
+      const pixelRatio = window.devicePixelRatio > 2 ? window.devicePixelRatio : 3
+      imgData = await htmlToImageModule.toPng(element, {
+        pixelRatio,
+        backgroundColor: '#ffffff',
+        imagePlaceholder: IMAGEN_CAIDA,
+        skipFonts: false,
+        width: element.offsetWidth,
+        height: element.offsetHeight,
+        style: {
+          margin: '0',
+          transform: 'none'
+        }
+      })
+
+    } finally {
+      // Restaurar el DOM a su estado original (también si la captura ha fallado).
+      element.style.padding = originalPadding
+      spacers.forEach(spacer => spacer.remove())
+      originalStyles.forEach((cssText, el) => {
+        el.style.cssText = cssText
+      })
+      if (wasDark) {
+        html.classList.add('dark')
+      }
+      style.remove()
     }
 
     // 5. Configurar PDF (A4 vertical) y paginar
@@ -250,6 +253,7 @@ const handleDownload = async () => {
     pdf.save(`${title}.pdf`)
   } catch (error) {
     console.error('Error generando PDF:', error)
+    errorPdf.value = 'No se pudo generar el PDF. Recarga la página e inténtalo de nuevo.'
   } finally {
     isGenerating.value = false
     // Asegurar que el botón vuelva a verse en caso de error
@@ -270,6 +274,7 @@ const handleDownload = async () => {
     >
       {{ isGenerating ? 'Generando PDF...' : 'Descargar PDF' }}
     </Button>
+    <p v-if="errorPdf" class="export-pdf-error" role="alert">{{ errorPdf }}</p>
   </div>
 </template>
 
@@ -277,7 +282,15 @@ const handleDownload = async () => {
 .export-pdf-wrapper {
   margin: var(--custom-space-4) 0;
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+}
+
+.export-pdf-error {
+  flex-basis: 100%;
+  margin: var(--custom-space-2) 0 0;
+  text-align: right;
+  color: var(--vp-c-danger-1);
 }
 
 /* En caso de exportar a texto (impresión), ocultamos este mismo botón */
