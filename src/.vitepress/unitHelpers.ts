@@ -5,7 +5,7 @@
  * Enables per-unit route prefixing without duplicating link arrays.
  */
 
-import { DefaultTheme } from 'vitepress';
+import type { DefaultTheme } from 'vitepress';
 import type { NavGroup } from './shared/navigation';
 
 /**
@@ -114,11 +114,12 @@ export interface UnitParaMenu {
   sidebar: DefaultTheme.SidebarItem[]
 }
 
-// Primer enlace del sidebar de una unidad (en orden de aparición), con su prefijo.
+// Primera página interna del sidebar de una unidad (en orden de aparición), con su prefijo.
+// Los enlaces externos (aula virtual, etc.) no son páginas de la unidad y se saltan.
 function primeraPagina(unidad: UnitParaMenu): string {
   const buscar = (items: DefaultTheme.SidebarItem[]): string | undefined => {
     for (const item of items) {
-      if (item.link) return item.link
+      if (item.link?.startsWith('/') && !item.link.includes('://')) return item.link
       const hijo = item.items && buscar(item.items)
       if (hijo) return hijo
     }
