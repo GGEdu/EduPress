@@ -18,6 +18,14 @@
     padding-top: var(--custom-space-3);
 }
 
+/* En pantallas estrechas no hay menú lateral que separe el texto del borde. */
+@media (max-width: 959px) {
+    .ejercicios-page .VPDoc {
+        padding-left: var(--custom-space-4);
+        padding-right: var(--custom-space-4);
+    }
+}
+
 @media (min-width: 960px) {
     .ejercicios-page .VPNavBar:not(.home.top) .content {
         background-color: var(--vp-nav-bg-color);
