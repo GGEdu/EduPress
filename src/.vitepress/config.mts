@@ -14,7 +14,7 @@ import { avisoDobleDolarPlugin, formulasSeguras, OPCIONES_MATEMATICAS } from './
 // Este archivo (config.mts) no necesita modificarse habitualmente.
 import { PROJECT } from './config/project'
 import { COLORS }  from './config/colors'
-import { textosSobreColor, tonoLegible } from './config/contraste'
+import { textosSobreColor, tonoLegible } from './contraste'
 import { LOGOS, getDarkLogoPath } from './config/logos'
 import { UNITS, getAllUnitsArray } from './config/units'
 import { getNavbarForUnit, getSidebarForUnit, construirUnitNavbars, unitMenuDe } from './unitHelpers'

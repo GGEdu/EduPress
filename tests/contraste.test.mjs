@@ -2,7 +2,7 @@
 // llegan a 4,5:1 sobre los fondos donde se leen, y una paleta antigua (sin brandTextAccessible) también.
 import { describe, test } from 'node:test'
 import assert from 'node:assert/strict'
-import { fondosDeColor, razonDeContraste, sobreFondo, textosSobreColor, tonoLegible } from '../src/.vitepress/config/contraste.ts'
+import { fondosDeColor, razonDeContraste, sobreFondo, textosSobreColor, tonoLegible } from '../src/.vitepress/contraste.ts'
 import { COLORS as P0 } from '../src/.vitepress/config/colors-0-coral-pizarra.ts'
 import { COLORS as P1 } from '../src/.vitepress/config/colors-1-navy-naranja.ts'
 import { COLORS as P2 } from '../src/.vitepress/config/colors-2-purpura-esmeralda.ts'

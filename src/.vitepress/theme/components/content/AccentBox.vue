@@ -164,7 +164,7 @@ const accentStyle = computed(() => {
   const sizing = sizeMap[props.size]
   return {
     background: gradientMap[props.gradient],
-    // Texto claro u oscuro según el fondo (config/contraste.ts).
+    // Texto claro u oscuro según el fondo (contraste.ts).
     '--accent-text': `var(--custom-accent-text-${props.gradient})`,
     '--accent-shadow': `var(--custom-accent-shadow-${props.gradient})`,
     padding: sizing.padding,
