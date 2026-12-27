@@ -40,7 +40,7 @@ export const PROJECT = {
     icon: '/img/logo-cc.png',   // '' para no mostrar icono
   },
 
-  // Modo de exportación a PDF ('image' | 'text'). Por defecto es 'text'.
+  // Modo de exportación a PDF ('image' | 'text'). Por defecto es 'image'.
   // - 'image': Rasteriza el DOM tal cual se ve, aplicando mejoras de paginación y ahorro de tinta.
   // - 'text': Imprime usando el diálogo nativo del navegador, manteniendo el texto seleccionable.
   pdfExportMode: 'image',
