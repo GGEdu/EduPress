@@ -75,6 +75,13 @@ export const PROJECT = {
   ] as DefaultTheme.SocialLink[],
 
   // --------------------------------------------------------------------------
+  // EMOJIS DEL DISEÑO
+  // --------------------------------------------------------------------------
+  // Con `false` se quitan los que pone el diseño: los de las cajas sin icono propio,
+  // el de «Inicio» en el menú y los de los botones. Los que escribas tú se quedan.
+  emojis: true,
+
+  // --------------------------------------------------------------------------
   // DIRECTORIO DE SALIDA DEL BUILD
   // --------------------------------------------------------------------------
   // Relativo a la carpeta src/. No suele necesitar cambios.

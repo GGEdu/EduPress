@@ -50,7 +50,7 @@ La solución es instalar las dependencias con `npm install`.
 
 ## Cajas personalizadas (InfoBox)
 
-Las cajas `info-box`, `tip-box`, `warning-box` y `danger-box` son versiones estilizadas con gradiente que incluyen un ícono automático.
+Las cajas `info-box`, `tip-box`, `warning-box` y `danger-box` son versiones estilizadas con gradiente que incluyen un ícono automático. Si tu curso no usa emojis, quítalos todos con `emojis: false` en [`project.ts`](./6-configuracion).
 
 | Bloque | Sintaxis | Color |
 |--------|----------|-------|

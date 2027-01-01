@@ -14,6 +14,7 @@ import { avisoDobleDolarPlugin, formulasSeguras, OPCIONES_MATEMATICAS } from './
 // 👤 Edita los archivos de config/ para personalizar el sitio.
 // Este archivo (config.mts) no necesita modificarse habitualmente.
 import { PROJECT } from './config/project'
+import { conEmoji } from './emojis'
 import { COLORS }  from './config/colors'
 import { textosSobreColor, tonoLegible } from './contraste'
 import { LOGOS, getDarkLogoPath } from './config/logos'
@@ -249,7 +250,7 @@ const navbar = acumulativo
   : nonRootUnits.length === 1
     ? getNavbarForUnit(nonRootUnits[0].navbar, nonRootUnits[0].code)
     : [
-        { text: '🏠 Inicio', link: '/' },
+        { text: conEmoji(PROJECT, '🏠', 'Inicio'), link: '/' },
         ...nonRootUnits.map(u => ({
           text: nombreEnMenu(u.icon, u.title),
           items: getNavbarForUnit(u.navbar, u.code).filter((item: any) => item.link !== '/'),

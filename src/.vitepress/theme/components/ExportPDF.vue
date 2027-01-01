@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { withBase } from 'vitepress'
 import { PROJECT } from '../../config/project'
+import { usaEmojis } from '../../emojis'
 
 const isGenerating = ref(false)
 const errorPdf = ref('')
@@ -268,7 +269,7 @@ const handleDownload = async () => {
   <div class="export-pdf-wrapper" ref="wrapperRef">
     <Button 
       variant="primary" 
-      iconLeft="📄" 
+      :iconLeft="usaEmojis(PROJECT) ? '📄' : undefined" 
       :loading="isGenerating"
       @click="handleDownload"
     >

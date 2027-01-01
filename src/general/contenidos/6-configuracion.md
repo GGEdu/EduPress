@@ -44,6 +44,9 @@ export const PROJECT = {
   // - 'image': Rasteriza el DOM tal cual se ve, aplicando mejoras de paginación y ahorro de tinta.
   // - 'text': Imprime usando el diálogo nativo del navegador, manteniendo el texto seleccionable.
   pdfExportMode: 'image',
+
+  // Emojis que pone el diseño en las cajas, en «Inicio» y en los botones. Con false, desaparecen.
+  emojis: true,
 }
 ```
 

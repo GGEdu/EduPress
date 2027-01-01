@@ -8,6 +8,8 @@
  */
 
 import { computed, type ComputedRef, type CSSProperties, type PropType } from 'vue'
+import { PROJECT } from '../../config/project'
+import { usaEmojis } from '../../emojis'
 
 /**
  * Variantes de color disponibles para content boxes
@@ -288,6 +290,11 @@ export function useContentBox(props: ContentBoxProps): UseContentBoxReturn {
   const defaultIcon = computed<string>(() => {
     if (props.icon) {
       return props.icon
+    }
+
+    // El curso puede quitar los emojis del diseño: `emojis: false` en config/project.ts.
+    if (!usaEmojis(PROJECT)) {
+      return ''
     }
 
     // Si el título ya comienza con un emoji o icono personalizado, evitamos duplicarlo

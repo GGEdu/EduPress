@@ -18,6 +18,8 @@
 
 import { computed, ref } from 'vue'
 import { useMobileSlideCollapse } from '../composables/useMobileSlideCollapse'
+import { PROJECT } from '../../config/project'
+import { conEmoji } from '../../emojis'
 
 const props = defineProps({
   /** Padding del contenedor */
@@ -102,7 +104,7 @@ const contentClasses = computed(() => ({
       :aria-expanded="!isCollapsed"
       :aria-label="isCollapsed ? 'Ver contenido completo' : 'Ver menos'">
       <span class="expand-button-text">
-        {{ isCollapsed ? '📖 Ver más' : '📕 Ver menos' }}
+        {{ isCollapsed ? conEmoji(PROJECT, '📖', 'Ver más') : conEmoji(PROJECT, '📕', 'Ver menos') }}
       </span>
       <span class="expand-button-icon" :class="{ 'rotated': !isCollapsed }">
         ▼
