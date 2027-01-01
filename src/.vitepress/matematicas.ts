@@ -271,3 +271,54 @@ export function formulasSeguras(md: MarkdownConFormulas): void {
     )
   }
 }
+
+// ── Ecuaciones: `$` dentro de código escrito en HTML ────────────────────────
+//
+// markdown-it no mira dentro de `<code>{{ $slot }}</code>`: cada etiqueta es una pieza suelta y el texto de en
+// medio, Markdown. Con dos `$` en el párrafo, la fórmula se comía el `</code>` y la página no compilaba. Aquí un
+// `$` es literal si está dentro de una de estas etiquetas, o si hasta el `$` siguiente se abre o se cierra una.
+
+const ETIQUETA_DE_CODIGO = /<(\/?)(?:code|pre|kbd|samp)\b[^>]*>/gi
+
+interface EstadoEnLinea {
+  src: string
+  pos: number
+  pending: string
+  tokens: { type: string; content: string }[]
+}
+
+/** ¿Está esta posición dentro de un `<code>`, `<pre>`, `<kbd>` o `<samp>` escrito en HTML? */
+function dentroDeCodigoHtml(tokens: EstadoEnLinea['tokens']): boolean {
+  let abiertas = 0
+  for (const token of tokens) {
+    if (token.type !== 'html_inline') continue
+    for (const [, cierre] of token.content.matchAll(ETIQUETA_DE_CODIGO)) abiertas = Math.max(0, abiertas + (cierre ? -1 : 1))
+  }
+  return abiertas > 0
+}
+
+/** El siguiente `$` sin escapar a partir de `desde`, o -1. */
+function siguienteDolar(src: string, desde: number): number {
+  for (let i = desde; i < src.length; i++) {
+    if (src[i] === '\\') i++
+    else if (src[i] === '$') return i
+  }
+  return -1
+}
+
+interface MarkdownConReglas {
+  inline: { ruler: { before(regla: string, nombre: string, fn: (state: EstadoEnLinea, silent: boolean) => boolean): void } }
+}
+
+/** Plugin de markdown-it: va después de las fórmulas, porque se coloca delante de su regla. */
+export function dolarEnCodigoHtml(md: MarkdownConReglas): void {
+  md.inline.ruler.before('math_inline', 'ep_dolar_en_codigo_html', (state, silent) => {
+    if (state.src[state.pos] !== '$') return false
+    const cierre = siguienteDolar(state.src, state.pos + 1)
+    const cruza = cierre !== -1 && state.src.slice(state.pos + 1, cierre).search(ETIQUETA_DE_CODIGO) !== -1
+    if (!cruza && !dentroDeCodigoHtml(state.tokens)) return false
+    if (!silent) state.pending += '$'
+    state.pos += 1
+    return true
+  })
+}

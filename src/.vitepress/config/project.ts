@@ -89,6 +89,12 @@ export const PROJECT = {
   ecuaciones: true,
 
   // --------------------------------------------------------------------------
+  // PÁGINAS QUE NO SE PUBLICAN
+  // --------------------------------------------------------------------------
+  // Ficheros .md que no son páginas, además de los de public/. Ejemplo: ['**/borradores/**'].
+  srcExclude: [] as string[],
+
+  // --------------------------------------------------------------------------
   // DIRECTORIO DE SALIDA DEL BUILD
   // --------------------------------------------------------------------------
   // Relativo a la carpeta src/. No suele necesitar cambios.

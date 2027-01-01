@@ -168,3 +168,25 @@ describe('las fórmulas de un curso se ven igual', () => {
     assert.equal(pagina, await publicar(markdown, sinFiltro))
   })
 })
+
+describe('un `$` dentro de código escrito en HTML no abre una fórmula', () => {
+  const CASOS = [
+    ['una ranura de Blade', 'Usa <code v-pre>{{ $slot }}</code> y <code v-pre>{{ $titulo }}</code> en la vista.', ['{{ $slot }}', '{{ $titulo }}']],
+    ['código y un precio', 'Cuesta 5$ con <code>$total</code> al final.', ['5$', '<code>$total</code>']],
+    ['un `$` antes y otro dentro', 'La variable $a y <code>$b</code>.', ['$a', '<code>$b</code>']],
+    ['teclas', 'Pulsa <kbd>$</kbd> y luego <kbd>$</kbd>.', ['<kbd>$</kbd>']],
+  ]
+  for (const [nombre, markdown, esperado] of CASOS) {
+    test(nombre, async () => {
+      const html = await publicar(markdown)
+      assert.doesNotMatch(html, /mjx-container/)
+      for (const texto of esperado) assert.ok(html.includes(texto), `${texto} no está en ${html}`)
+    })
+  }
+
+  test('las fórmulas de la misma página siguen siéndolo, también con < y >', async () => {
+    const html = await publicar('Con <code>$x</code>, sea $a<b$ y $c>d$.')
+    assert.equal(html.match(/<mjx-container/g)?.length, 2)
+    assert.ok(html.includes('<code>$x</code>'))
+  })
+})

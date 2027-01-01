@@ -8,7 +8,8 @@ import { tabsMarkdownPlugin } from 'vitepress-plugin-tabs'
 import container from 'markdown-it-container'
 import { escapeTitle, lienzoContainers, notasPlugin } from './lienzo'
 import { actividadesExe } from './actividades-exe'
-import { avisoDobleDolarPlugin, formulasSeguras, OPCIONES_MATEMATICAS } from './matematicas'
+import { avisoDobleDolarPlugin, dolarEnCodigoHtml, formulasSeguras, OPCIONES_MATEMATICAS } from './matematicas'
+import { paginasExcluidas, servidorDeDesarrollo } from './opciones'
 
 // ── Importar desde config/ ─────────────────────────────────────────────────
 // 👤 Edita los archivos de config/ para personalizar el sitio.
@@ -66,6 +67,18 @@ function createContainer(
       }
     }
   }]
+}
+
+// Degradados de aviso y de peligro propios del modo oscuro: solo si la paleta los define (si no, los del claro).
+const DEGRADADOS = [
+  ['warning-start', 'gradWarningStart'], ['warning-end', 'gradWarningEnd'],
+  ['danger-start', 'gradDangerStart'], ['danger-end', 'gradDangerEnd'],
+  ['orange-start', 'gradOrangeStart'], ['orange-end', 'gradOrangeEnd'],
+] as const
+function degradadosOscuros(oscuro: object): string {
+  const colores = oscuro as Record<string, string | undefined>
+  return DEGRADADOS.filter(([, clave]) => colores[clave])
+    .map(([nombre, clave]) => `  --custom-gradient-${nombre}: ${colores[clave]};`).join('\n')
 }
 
 // ── Genera el bloque <style> con las variables CSS de colores ───────────────
@@ -180,6 +193,7 @@ ${sobreColor(l)}
   --vp-button-brand-active-bg:    ${d.brand2};
 ${sobreColor(d)}
   --custom-bg-brand-subtle:       ${d.bgBrandSubtle};
+${degradadosOscuros(d)}
 }`
 }
 
@@ -203,6 +217,7 @@ function buildExerciseImageVars(basePath: string): string {
 }
 
 // ── Construir configuración ─────────────────────────────────────────────────
+const devServer    = servidorDeDesarrollo(fileURLToPath(new URL('./config/dev-server.json', import.meta.url)))
 const basePath     = PROJECT.basePath
 const nonRootUnits = getAllUnitsArray().filter(u => u.id !== 'root')
 // Unidad de referencia para título/siteTitle: la única unidad si hay una sola,
@@ -357,6 +372,7 @@ const conEcuaciones = (PROJECT as { ecuaciones?: boolean }).ecuaciones !== false
 export default defineConfig({
   base:   basePath,
   outDir: PROJECT.outDir,
+  srcExclude: paginasExcluidas(PROJECT),
   // Las notas cifradas (config/notas.json, de EduPress Studio) se copian a la raíz del
   // sitio para la página ?notas. Solo llevan la sal, las vueltas y la llave envuelta.
   buildEnd(siteConfig) {
@@ -366,6 +382,7 @@ export default defineConfig({
   },
   vite: {
     plugins: [notasEnDesarrollo, exe.enDesarrollo],
+    ...(devServer ? { server: devServer } : {}),
     build: {
       // El proyecto incluye bundles grandes (Mermaid/slides); elevamos el umbral
       // para evitar ruido en CI sin alterar el resultado de compilación.
@@ -401,6 +418,7 @@ export default defineConfig({
       if (conEcuaciones) {
         md.use(avisoDobleDolarPlugin)
         md.use(formulasSeguras)
+        md.use(dolarEnCodigoHtml)
       }
     }
   },
