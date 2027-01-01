@@ -47,11 +47,21 @@ export const PROJECT = {
 
   // Emojis que pone el diseño en las cajas, en «Inicio» y en los botones. Con false, desaparecen.
   emojis: true,
+
+  // Fórmulas con $…$. Con false, `$` es un dólar: para cursos con `$` en el texto (PHP, shell).
+  math: true,
+
+  // Páginas .md que no se publican, además de las de public/. Ejemplo: ['**/borradores/**'].
+  srcExclude: [],
 }
 ```
 
 ::: warning `basePath` es crítico para el despliegue
 Si el repositorio se llama `mi-curso` en GitHub, `basePath` debe ser `/mi-curso/` con barras inicial y final. Si no coincide, los CSS/JS no cargarán en producción.
+:::
+
+::: tip Lo que quieras distinto del diseño va en `config/`
+«Actualizar diseño» sustituye `config.mts` y el tema, pero no toca `src/.vitepress/config/`. Si tu curso es anterior a `emojis`, `math` o `srcExclude`, añádelas a `project.ts`: sin ellas, todo se comporta como siempre. Para cambiar el puerto o los anfitriones de `npm run dev`, crea `config/dev-server.json` con las [opciones `server` de Vite](https://vite.dev/config/server-options), por ejemplo `{ "port": 5180 }`.
 :::
 
 ::: info La licencia de tus contenidos
@@ -195,7 +205,7 @@ La configuración de módulos y sidebars se documenta en detalle en:
 
 | Archivo | Razón |
 |---------|-------|
-| `src/.vitepress/config.mts` | Lee `project.ts`, `colors.ts`, `logos.ts` y `units.json`. Solo escala lo que tú configuras. |
+| `src/.vitepress/config.mts` | Lee `project.ts`, `colors.ts`, `logos.ts` y `units.json`. «Actualizar diseño» lo sustituye: lo que quieras distinto va en `config/`. |
 | `src/.vitepress/theme/css/design-tokens.css` | Generado dinámicamente desde `colors.ts` en el build. Los cambios manuales se sobreescriben. |
 | `src/.vitepress/theme/index.ts` | Bootstrap del tema Vue. No requiere cambios. |
 | `src/.vitepress/theme/components/` | Componentes Vue del sistema. No modificar. |

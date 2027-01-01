@@ -8,7 +8,8 @@ import { tabsMarkdownPlugin } from 'vitepress-plugin-tabs'
 import container from 'markdown-it-container'
 import { escapeTitle, lienzoContainers, notasPlugin } from './lienzo'
 import { actividadesExe } from './actividades-exe'
-import { avisoDobleDolarPlugin, formulasSeguras, OPCIONES_MATEMATICAS } from './matematicas'
+import { avisoDobleDolarPlugin, dolarEnCodigoHtml, formulasSeguras, OPCIONES_MATEMATICAS } from './matematicas'
+import { opcionesDelCurso, servidorDeDesarrollo } from './opciones'
 
 // ── Importar desde config/ ─────────────────────────────────────────────────
 // 👤 Edita los archivos de config/ para personalizar el sitio.
@@ -66,6 +67,18 @@ function createContainer(
       }
     }
   }]
+}
+
+// Degradados de aviso y de peligro propios del modo oscuro: solo si la paleta los define (si no, los del claro).
+const DEGRADADOS = [
+  ['warning-start', 'gradWarningStart'], ['warning-end', 'gradWarningEnd'],
+  ['danger-start', 'gradDangerStart'], ['danger-end', 'gradDangerEnd'],
+  ['orange-start', 'gradOrangeStart'], ['orange-end', 'gradOrangeEnd'],
+] as const
+function degradadosOscuros(oscuro: object): string {
+  const colores = oscuro as Record<string, string | undefined>
+  return DEGRADADOS.filter(([, clave]) => colores[clave])
+    .map(([nombre, clave]) => `  --custom-gradient-${nombre}: ${colores[clave]};`).join('\n')
 }
 
 // ── Genera el bloque <style> con las variables CSS de colores ───────────────
@@ -180,6 +193,7 @@ ${sobreColor(l)}
   --vp-button-brand-active-bg:    ${d.brand2};
 ${sobreColor(d)}
   --custom-bg-brand-subtle:       ${d.bgBrandSubtle};
+${degradadosOscuros(d)}
 }`
 }
 
@@ -203,6 +217,8 @@ function buildExerciseImageVars(basePath: string): string {
 }
 
 // ── Construir configuración ─────────────────────────────────────────────────
+const opciones     = opcionesDelCurso(PROJECT)
+const devServer    = servidorDeDesarrollo(fileURLToPath(new URL('./config/dev-server.json', import.meta.url)))
 const basePath     = PROJECT.basePath
 const nonRootUnits = getAllUnitsArray().filter(u => u.id !== 'root')
 // Unidad de referencia para título/siteTitle: la única unidad si hay una sola,
@@ -355,6 +371,7 @@ const exe = actividadesExe({ vitepress: fileURLToPath(new URL('.', import.meta.u
 export default defineConfig({
   base:   basePath,
   outDir: PROJECT.outDir,
+  srcExclude: opciones.srcExclude,
   // Las notas cifradas (config/notas.json, de EduPress Studio) se copian a la raíz del
   // sitio para la página ?notas. Solo llevan la sal, las vueltas y la llave envuelta.
   buildEnd(siteConfig) {
@@ -364,6 +381,7 @@ export default defineConfig({
   },
   vite: {
     plugins: [notasEnDesarrollo, exe.enDesarrollo],
+    ...(devServer ? { server: devServer } : {}),
     build: {
       // El proyecto incluye bundles grandes (Mermaid/slides); elevamos el umbral
       // para evitar ruido en CI sin alterar el resultado de compilación.
@@ -382,7 +400,8 @@ export default defineConfig({
     // Ecuaciones con $…$ y $$…$$ (MathJax, con markdown-it-mathjax3 en devDependencies).
     // En modo seguro (matematicas.ts): sin \href, \class, \style ni \cssId, y sin enlaces,
     // clases, ids ni estilos peligrosos se pongan con la orden que se pongan.
-    math: OPCIONES_MATEMATICAS,
+    // Con `math: false` en project.ts no hay fórmulas: para cursos con `$` en el texto (PHP, shell).
+    math: opciones.math ? OPCIONES_MATEMATICAS : false,
     config(md) {
       md.use(tabsMarkdownPlugin)
       md.use(...infoBoxContainer)
@@ -395,8 +414,11 @@ export default defineConfig({
       // Diapositivas libres (lienzo.ts y theme/css/lienzo.css).
       for (const plugin of lienzoContainers(basePath)) md.use(...plugin)
       md.use(notasPlugin)
-      md.use(avisoDobleDolarPlugin)
-      md.use(formulasSeguras)
+      if (opciones.math) {
+        md.use(avisoDobleDolarPlugin)
+        md.use(formulasSeguras)
+        md.use(dolarEnCodigoHtml)
+      }
     }
   },
   head: headTags,

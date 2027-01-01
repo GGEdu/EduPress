@@ -82,6 +82,15 @@ export const PROJECT = {
   emojis: true,
 
   // --------------------------------------------------------------------------
+  // FÓRMULAS Y PÁGINAS EXCLUIDAS
+  // --------------------------------------------------------------------------
+  // `math: false` si el curso escribe `$` en el texto (PHP, shell…): así no se toma como fórmula.
+  math: true,
+
+  // Páginas .md que no se publican, además de las de public/. Ejemplo: ['**/borradores/**'].
+  srcExclude: [] as string[],
+
+  // --------------------------------------------------------------------------
   // DIRECTORIO DE SALIDA DEL BUILD
   // --------------------------------------------------------------------------
   // Relativo a la carpeta src/. No suele necesitar cambios.
