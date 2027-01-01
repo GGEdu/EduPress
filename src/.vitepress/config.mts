@@ -351,6 +351,8 @@ const notasEnDesarrollo = {
 // Actividades importadas de eXeLearning (actividades-exe.ts): una web sin ellas no lleva nada de esto.
 const exe = actividadesExe({ vitepress: fileURLToPath(new URL('.', import.meta.url)), base: basePath, lang: PROJECT.lang })
 
+const conEcuaciones = (PROJECT as { ecuaciones?: boolean }).ecuaciones !== false
+
 // ── Exportar configuración VitePress ───────────────────────────────────────
 export default defineConfig({
   base:   basePath,
@@ -382,7 +384,8 @@ export default defineConfig({
     // Ecuaciones con $…$ y $$…$$ (MathJax, con markdown-it-mathjax3 en devDependencies).
     // En modo seguro (matematicas.ts): sin \href, \class, \style ni \cssId, y sin enlaces,
     // clases, ids ni estilos peligrosos se pongan con la orden que se pongan.
-    math: OPCIONES_MATEMATICAS,
+    // Se apagan con `ecuaciones: false` en config/project.ts; un project.ts antiguo, sin la opción, las tiene.
+    math: conEcuaciones ? OPCIONES_MATEMATICAS : false,
     config(md) {
       md.use(tabsMarkdownPlugin)
       md.use(...infoBoxContainer)
@@ -395,8 +398,10 @@ export default defineConfig({
       // Diapositivas libres (lienzo.ts y theme/css/lienzo.css).
       for (const plugin of lienzoContainers(basePath)) md.use(...plugin)
       md.use(notasPlugin)
-      md.use(avisoDobleDolarPlugin)
-      md.use(formulasSeguras)
+      if (conEcuaciones) {
+        md.use(avisoDobleDolarPlugin)
+        md.use(formulasSeguras)
+      }
     }
   },
   head: headTags,
@@ -437,7 +442,8 @@ export default defineConfig({
     // Desplegables por unidad: unitMenu (units.json) más lo escrito a mano en unitNavbars.
     unitNavbars: construirUnitNavbars(unitsData, UNITS, unitsData.unitNavbars),
     sidebar: sidebar,
-    footer: { copyright: PROJECT.copyright },
+    // Sin el `footer` de VitePress: el pie lo pinta FooterLogo.vue, y el copyright saldría dos veces.
+    copyright: PROJECT.copyright,
     license: PROJECT.license,
     printWatermark: PROJECT.printWatermark
   } as any

@@ -453,3 +453,26 @@ html {
     page-break-inside: avoid;
   }
 }
+
+/* Índice lateral («En esta página»): sticky en lugar de fixed, para que al llegar al
+   final de la página se detenga encima del pie en lugar de quedar tapado por él.
+   Se queda a la altura del contenido, bajo la barra de navegación, como el original
+   fixed. El margen inferior evita que la última entrada (el anexo) quede bajo el
+   degradado del final; si el índice no cabe, utils/asideActivo.ts lo desplaza hasta
+   la entrada activa. */
+@media (min-width: 1280px) {
+  .VPDoc .aside .aside-container {
+    position: sticky;
+    top: calc(var(--vp-nav-height) + var(--vp-layout-top-height, 0px) + var(--vp-doc-top-height, 0px) + 48px);
+    height: calc(100vh - var(--vp-nav-height) - var(--vp-layout-top-height, 0px) - var(--vp-doc-top-height, 0px) - 48px);
+    padding-top: 0;
+  }
+  .VPDoc .aside .aside-content {
+    padding-bottom: 64px;
+  }
+}
+
+/* La ruta de un fichero en el título de una caja plegada puede ser más larga que la pantalla del móvil. */
+.vp-doc details > summary {
+  overflow-wrap: anywhere;
+}

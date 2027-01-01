@@ -47,6 +47,9 @@ export const PROJECT = {
 
   // Emojis que pone el diseño en las cajas, en «Inicio» y en los botones. Con false, desaparecen.
   emojis: true,
+
+  // Ecuaciones entre $…$ y $$…$$. Con false, el signo $ es un carácter normal (PHP, precios…).
+  ecuaciones: true,
 }
 ```
 

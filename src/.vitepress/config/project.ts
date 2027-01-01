@@ -82,6 +82,13 @@ export const PROJECT = {
   emojis: true,
 
   // --------------------------------------------------------------------------
+  // ECUACIONES
+  // --------------------------------------------------------------------------
+  // Con `true`, lo que va entre $…$ o $$…$$ es una fórmula. Ponlo en `false` en un curso
+  // que use el signo $ para otra cosa, como las variables de PHP o los precios.
+  ecuaciones: true,
+
+  // --------------------------------------------------------------------------
   // DIRECTORIO DE SALIDA DEL BUILD
   // --------------------------------------------------------------------------
   // Relativo a la carpeta src/. No suele necesitar cambios.
