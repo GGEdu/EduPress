@@ -40,6 +40,7 @@ import NoteBox from './components/content/NoteBox.vue'
 import Quote from './components/content/Quote.vue'
 import TwoColumns from './components/content/TwoColumns.vue'
 import BulletPoints from './components/content/BulletPoints.vue'
+import ExeActividad from './components/content/ExeActividad.vue'
 import Badge from './components/ui/Badge.vue'
 import Button from './components/ui/Button.vue'
 import Card from './components/ui/Card.vue'
@@ -97,6 +98,7 @@ export default {
     ctx.app.component('Quote', Quote)
     ctx.app.component('TwoColumns', TwoColumns)
     ctx.app.component('BulletPoints', BulletPoints)
+    ctx.app.component('ExeActividad', ExeActividad)
     ctx.app.component('ThemedImage', ThemedImage)
     components['Badge'] = Badge  // override: Badge extendido (8 variantes, dot, closeable...)
     ctx.app.component('Button', Button)

@@ -79,6 +79,8 @@ Todos los ajustes se hacen en los 4 archivos de `src/.vitepress/config/`:
 
 EduPress se distribuye con licencia [MIT](LICENSE): puedes usarla, modificarla y redistribuirla para cualquier fin, manteniendo el aviso de copyright.
 
+La excepción es `src/.vitepress/exe/motor.tar.gz`: son ficheros de [eXeLearning](https://github.com/exelearning/exelearning) sin modificar, con licencia AGPL-3.0-or-later, que hacen funcionar las actividades importadas de allí. Solo se publican en los cursos que tienen alguna. Más, en [`src/.vitepress/exe/LEEME.md`](src/.vitepress/exe/LEEME.md).
+
 Los contenidos de cada curso son de quien los escribe y llevan su propia licencia. Se elige en `license`, dentro de `src/.vitepress/config/project.ts`, y aparece en el pie de página; la CC BY-NC-SA 4.0 que muestra la demo es solo un ejemplo de esa opción. Si quieres que otros docentes puedan adaptar y combinar tu material sin restricciones, las más abiertas son CC BY 4.0 y CC BY-SA 4.0. Antes de publicar un curso como recurso educativo abierto, comprueba que tienes permiso para todo lo que incluye (textos, imágenes, vídeos).
 
 ## Contribuir y citar
