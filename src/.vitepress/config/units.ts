@@ -18,7 +18,7 @@
 //   title     — Nombre corto (migas de pan y referencias internas)
 //   fullTitle — Nombre completo (pestaña del navegador)
 //   siteTitle — Nombre en el sidebar (admite </br>)
-//   icon      — Emoji decorativo
+//   icon      — Emoji decorativo delante del nombre en los menús (opcional)
 //   navbar    — Ítems del menú superior
 //   sidebar   — Secciones del panel lateral
 //
@@ -36,7 +36,7 @@ export interface UnitConfig {
   title: string
   fullTitle: string
   siteTitle: string
-  icon: string
+  icon?: string
   navbar: DefaultTheme.NavItem[]
   sidebar: DefaultTheme.SidebarItem[]
 }

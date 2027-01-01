@@ -59,6 +59,17 @@ describe('menú de unidades acumulativo', () => {
     assert.deepEqual(enlaces, ['/ud1/tema-1', '/ud2/tema-2'])
   })
 
+  test('una unidad sin icono sale solo con su nombre', () => {
+    const { icon, ...sinIcono } = unidad('uno', 'ud1', [{ text: 'Tema', link: '/tema-1' }])
+    const unidades = {
+      root: unidad('root', 'root', []),
+      uno: sinIcono,
+      dos: unidad('dos', 'ud2', [{ text: 'Tema', link: '/tema-2' }]),
+    }
+    const menu = construirUnitNavbars(datos, unidades, undefined)
+    assert.deepEqual(menu.ud2[0].items.map((i) => i.text), ['uno', '📘 dos'])
+  })
+
   test('si la unidad solo tiene enlaces externos, apunta a su portada', () => {
     const unidades = {
       root: unidad('root', 'root', []),
