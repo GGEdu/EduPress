@@ -82,12 +82,16 @@ export const PROJECT = {
   emojis: true,
 
   // --------------------------------------------------------------------------
-  // FÓRMULAS Y PÁGINAS EXCLUIDAS
+  // ECUACIONES
   // --------------------------------------------------------------------------
-  // `math: false` si el curso escribe `$` en el texto (PHP, shell…): así no se toma como fórmula.
-  math: true,
+  // Con `true`, lo que va entre $…$ o $$…$$ es una fórmula. Ponlo en `false` en un curso
+  // que use el signo $ para otra cosa, como las variables de PHP o los precios.
+  ecuaciones: true,
 
-  // Páginas .md que no se publican, además de las de public/. Ejemplo: ['**/borradores/**'].
+  // --------------------------------------------------------------------------
+  // PÁGINAS QUE NO SE PUBLICAN
+  // --------------------------------------------------------------------------
+  // Ficheros .md que no son páginas, además de los de public/. Ejemplo: ['**/borradores/**'].
   srcExclude: [] as string[],
 
   // --------------------------------------------------------------------------

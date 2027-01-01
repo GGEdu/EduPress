@@ -48,8 +48,8 @@ export const PROJECT = {
   // Emojis que pone el diseño en las cajas, en «Inicio» y en los botones. Con false, desaparecen.
   emojis: true,
 
-  // Fórmulas con $…$. Con false, `$` es un dólar: para cursos con `$` en el texto (PHP, shell).
-  math: true,
+  // Ecuaciones entre $…$ y $$…$$. Con false, el signo $ es un carácter normal (PHP, precios…).
+  ecuaciones: true,
 
   // Páginas .md que no se publican, además de las de public/. Ejemplo: ['**/borradores/**'].
   srcExclude: [],
@@ -61,7 +61,7 @@ Si el repositorio se llama `mi-curso` en GitHub, `basePath` debe ser `/mi-curso/
 :::
 
 ::: tip Lo que quieras distinto del diseño va en `config/`
-«Actualizar diseño» sustituye `config.mts` y el tema, pero no toca `src/.vitepress/config/`. Si tu curso es anterior a `emojis`, `math` o `srcExclude`, añádelas a `project.ts`: sin ellas, todo se comporta como siempre. Para cambiar el puerto o los anfitriones de `npm run dev`, crea `config/dev-server.json` con las [opciones `server` de Vite](https://vite.dev/config/server-options), por ejemplo `{ "port": 5180 }`.
+«Actualizar diseño» sustituye `config.mts` y el tema, pero no toca `src/.vitepress/config/`. Si tu curso es anterior a `emojis`, `ecuaciones` o `srcExclude`, añádelas a `project.ts`: sin ellas, todo se comporta como siempre. Para cambiar el puerto o los anfitriones de `npm run dev`, crea `config/dev-server.json` con las [opciones `server` de Vite](https://vite.dev/config/server-options), por ejemplo `{ "port": 5180 }`.
 :::
 
 ::: info La licencia de tus contenidos

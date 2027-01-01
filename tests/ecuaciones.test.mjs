@@ -3,13 +3,20 @@
 // Cada fórmula pasa por lo mismo que en el build: la configuración real del sitio
 // (config.mts, cargada por VitePress), su renderizador de Markdown y Vue pintando la
 // página en el servidor. Lo que sale es lo que recibe el alumno.
-import { before, describe, test } from 'node:test'
+import * as pruebas from 'node:test'
 import assert from 'node:assert/strict'
 import { fileURLToPath } from 'node:url'
 import { createMarkdownRenderer, disposeMdItInstance, resolveConfig } from 'vitepress'
 import { createSSRApp } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { AllPackages } from 'mathjax-full/js/input/tex/AllPackages.js'
+import { PROJECT } from '../src/.vitepress/config/project.ts'
+
+// Un curso con `ecuaciones: false` no tiene fórmulas que comprobar.
+const apagadas = PROJECT.ecuaciones === false
+const { before } = pruebas
+const describe = apagadas ? pruebas.describe.skip : pruebas.describe
+const test = apagadas ? pruebas.test.skip : pruebas.test
 
 const RAIZ = fileURLToPath(new URL('../src', import.meta.url))
 

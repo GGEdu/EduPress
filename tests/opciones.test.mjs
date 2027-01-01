@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createMarkdownRenderer, disposeMdItInstance, resolveConfig } from 'vitepress'
-import { opcionesDelCurso } from '../src/.vitepress/opciones.ts'
+import { paginasExcluidas } from '../src/.vitepress/opciones.ts'
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const temporales = []
@@ -39,16 +39,13 @@ async function curso(cambiar, otros = {}) {
 const menu = (config) => config.site.locales.root.themeConfig.nav.map((e) => e.text)
 
 /** Quita del project.ts las opciones: un curso anterior a ellas. */
-const sinOpciones = (texto) => texto.replace(/^  (math|emojis|srcExclude):.*\n/gm, '')
+const sinOpciones = (texto) => texto.replace(/^  (ecuaciones|emojis|srcExclude):.*\n/gm, '')
 const con = (clave, valor) => (texto) => sinOpciones(texto).replace(/\n}\s*$/, `\n  ${clave}: ${valor},\n}\n`)
 
-describe('opcionesDelCurso', () => {
-  test('sin opciones, todo como siempre, y public/ nunca son páginas', () => {
-    assert.deepEqual(opcionesDelCurso({}), { math: true, srcExclude: ['public/**'] })
-  })
-
-  test('lo que excluye el curso se suma a public/', () => {
-    assert.deepEqual(opcionesDelCurso({ srcExclude: ['**/borradores/**'] }).srcExclude, ['public/**', '**/borradores/**'])
+describe('paginasExcluidas', () => {
+  test('sin la opción, public/ nunca son páginas; lo que excluye el curso se suma', () => {
+    assert.deepEqual(paginasExcluidas({}), ['public/**'])
+    assert.deepEqual(paginasExcluidas({ srcExclude: ['**/borradores/**'] }), ['public/**', '**/borradores/**'])
   })
 })
 
@@ -67,8 +64,8 @@ describe('la configuración del sitio con las opciones del curso', () => {
     assert.equal(config.site.themeConfig.footer, undefined)
   })
 
-  test('math: false deja cada `$` como está, también con dos en el mismo párrafo', async () => {
-    const { md } = await curso(con('math', 'false'))
+  test('ecuaciones: false deja cada `$` como está, también con dos en el mismo párrafo', async () => {
+    const { md } = await curso(con('ecuaciones', 'false'))
     const html = md.render('La variable $nombre pasa a $alumno y vale 5$.')
     assert.equal(html, '<p>La variable $nombre pasa a $alumno y vale 5$.</p>\n')
   })

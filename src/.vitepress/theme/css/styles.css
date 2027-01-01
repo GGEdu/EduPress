@@ -454,11 +454,12 @@ html {
   }
 }
 
-/* Índice lateral («En esta página»): sticky en lugar de fixed, para que al llegar al final
-   de la página se detenga encima del pie en vez de quedar tapado por él. Va a la altura del
-   contenido, bajo la barra de navegación. El margen inferior evita que la última entrada
-   quede bajo el degradado del final; si el índice no cabe, utils/asideActivo.ts lo desplaza
-   hasta la entrada activa. */
+/* Índice lateral («En esta página»): sticky en lugar de fixed, para que al llegar al
+   final de la página se detenga encima del pie en lugar de quedar tapado por él.
+   Se queda a la altura del contenido, bajo la barra de navegación, como el original
+   fixed. El margen inferior evita que la última entrada (el anexo) quede bajo el
+   degradado del final; si el índice no cabe, utils/asideActivo.ts lo desplaza hasta
+   la entrada activa. */
 @media (min-width: 1280px) {
   .VPDoc .aside .aside-container {
     position: sticky;

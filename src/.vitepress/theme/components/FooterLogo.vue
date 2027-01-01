@@ -9,7 +9,7 @@
  *
  * Los datos se leen de themeConfig (configurado en config.mts):
  *   - logoBranding: logos institucionales
- *   - copyright: texto de copyright
+ *   - footer.copyright: texto de copyright
  *   - license: { text, url, icon } de la licencia
  */
 import { computed } from 'vue'
@@ -29,7 +29,7 @@ const footerLogo = computed(() => branding.value?.logos?.footer)
 const mode = computed(() => branding.value?.mode ?? 'same')
 const darkSuffix = computed(() => branding.value?.darkSuffix ?? '-dark')
 
-const copyright = computed(() => (theme.value as { copyright?: string }).copyright ?? '')
+const copyright = computed(() => (theme.value.footer as { copyright?: string })?.copyright ?? (theme.value as { copyright?: string }).copyright ?? '')
 const license = computed(() => theme.value.license as { text?: string; url?: string; icon?: string } | undefined)
 const licenseIcon = computed(() => (license.value?.icon ? withBase(license.value.icon) : ''))
 </script>

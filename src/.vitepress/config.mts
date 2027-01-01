@@ -9,7 +9,7 @@ import container from 'markdown-it-container'
 import { escapeTitle, lienzoContainers, notasPlugin } from './lienzo'
 import { actividadesExe } from './actividades-exe'
 import { avisoDobleDolarPlugin, dolarEnCodigoHtml, formulasSeguras, OPCIONES_MATEMATICAS } from './matematicas'
-import { opcionesDelCurso, servidorDeDesarrollo } from './opciones'
+import { paginasExcluidas, servidorDeDesarrollo } from './opciones'
 
 // ── Importar desde config/ ─────────────────────────────────────────────────
 // 👤 Edita los archivos de config/ para personalizar el sitio.
@@ -217,7 +217,6 @@ function buildExerciseImageVars(basePath: string): string {
 }
 
 // ── Construir configuración ─────────────────────────────────────────────────
-const opciones     = opcionesDelCurso(PROJECT)
 const devServer    = servidorDeDesarrollo(fileURLToPath(new URL('./config/dev-server.json', import.meta.url)))
 const basePath     = PROJECT.basePath
 const nonRootUnits = getAllUnitsArray().filter(u => u.id !== 'root')
@@ -367,11 +366,13 @@ const notasEnDesarrollo = {
 // Actividades importadas de eXeLearning (actividades-exe.ts): una web sin ellas no lleva nada de esto.
 const exe = actividadesExe({ vitepress: fileURLToPath(new URL('.', import.meta.url)), base: basePath, lang: PROJECT.lang })
 
+const conEcuaciones = (PROJECT as { ecuaciones?: boolean }).ecuaciones !== false
+
 // ── Exportar configuración VitePress ───────────────────────────────────────
 export default defineConfig({
   base:   basePath,
   outDir: PROJECT.outDir,
-  srcExclude: opciones.srcExclude,
+  srcExclude: paginasExcluidas(PROJECT),
   // Las notas cifradas (config/notas.json, de EduPress Studio) se copian a la raíz del
   // sitio para la página ?notas. Solo llevan la sal, las vueltas y la llave envuelta.
   buildEnd(siteConfig) {
@@ -400,8 +401,8 @@ export default defineConfig({
     // Ecuaciones con $…$ y $$…$$ (MathJax, con markdown-it-mathjax3 en devDependencies).
     // En modo seguro (matematicas.ts): sin \href, \class, \style ni \cssId, y sin enlaces,
     // clases, ids ni estilos peligrosos se pongan con la orden que se pongan.
-    // Con `math: false` en project.ts no hay fórmulas: para cursos con `$` en el texto (PHP, shell).
-    math: opciones.math ? OPCIONES_MATEMATICAS : false,
+    // Se apagan con `ecuaciones: false` en config/project.ts; un project.ts antiguo, sin la opción, las tiene.
+    math: conEcuaciones ? OPCIONES_MATEMATICAS : false,
     config(md) {
       md.use(tabsMarkdownPlugin)
       md.use(...infoBoxContainer)
@@ -414,7 +415,7 @@ export default defineConfig({
       // Diapositivas libres (lienzo.ts y theme/css/lienzo.css).
       for (const plugin of lienzoContainers(basePath)) md.use(...plugin)
       md.use(notasPlugin)
-      if (opciones.math) {
+      if (conEcuaciones) {
         md.use(avisoDobleDolarPlugin)
         md.use(formulasSeguras)
         md.use(dolarEnCodigoHtml)
@@ -459,7 +460,7 @@ export default defineConfig({
     // Desplegables por unidad: unitMenu (units.json) más lo escrito a mano en unitNavbars.
     unitNavbars: construirUnitNavbars(unitsData, UNITS, unitsData.unitNavbars),
     sidebar: sidebar,
-    // Sin el `footer` de VitePress: el pie lo pinta FooterLogo.vue, y en las páginas sin menú lateral salía dos veces.
+    // Sin el `footer` de VitePress: el pie lo pinta FooterLogo.vue, y el copyright saldría dos veces.
     copyright: PROJECT.copyright,
     license: PROJECT.license,
     printWatermark: PROJECT.printWatermark
