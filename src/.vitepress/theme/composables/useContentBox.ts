@@ -187,11 +187,12 @@ export function useContentBox(props: ContentBoxProps): UseContentBoxReturn {
       text: 'var(--vp-c-text-1)',
       title: 'var(--vp-c-warning-text)'
     },
+    // `important` es el color de la marca; el rojo de peligro es `caution`.
     danger: {
-      bg: 'var(--custom-gradient-important)',
-      border: 'var(--vp-c-important)',
+      bg: 'var(--custom-gradient-caution)',
+      border: 'var(--vp-c-caution)',
       text: 'var(--vp-c-text-1)',
-      title: 'var(--vp-c-important-text)'
+      title: 'var(--vp-c-caution-text)'
     },
     info: {
       bg: 'var(--custom-gradient-info)',
