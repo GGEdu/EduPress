@@ -17,7 +17,7 @@ import { COLORS }  from './config/colors'
 import { textosSobreColor, tonoLegible } from './contraste'
 import { LOGOS, getDarkLogoPath } from './config/logos'
 import { UNITS, getAllUnitsArray } from './config/units'
-import { getNavbarForUnit, getSidebarForUnit, construirUnitNavbars, unitMenuDe } from './unitHelpers'
+import { getNavbarForUnit, getSidebarForUnit, construirUnitNavbars, nombreEnMenu, unitMenuDe } from './unitHelpers'
 import unitsData from './config/units.json'
 
 
@@ -250,7 +250,7 @@ const navbar = acumulativo
     : [
         { text: '🏠 Inicio', link: '/' },
         ...nonRootUnits.map(u => ({
-          text: `${u.icon} ${u.title}`,
+          text: nombreEnMenu(u.icon, u.title),
           items: getNavbarForUnit(u.navbar, u.code).filter((item: any) => item.link !== '/'),
         }))
       ]

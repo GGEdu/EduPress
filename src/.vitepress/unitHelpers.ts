@@ -110,8 +110,13 @@ export interface UnitParaMenu {
   code: string
   title: string
   fullTitle?: string
-  icon: string
+  icon?: string
   sidebar: DefaultTheme.SidebarItem[]
+}
+
+/** El nombre de una unidad en un menú: con su icono delante si lo tiene, y sin nada si no. */
+export function nombreEnMenu(icono: string | undefined, nombre: string): string {
+  return icono ? `${icono} ${nombre}` : nombre
 }
 
 // Primera página interna del sidebar de una unidad (en orden de aparición), con su prefijo.
@@ -151,7 +156,7 @@ export function construirUnitNavbars(
     generados[unidad.code] = [{
       text: menu.label,
       items: lista.slice(0, i + 1).map(u => ({
-        text: `${u.icon} ${u.fullTitle || u.title}`,
+        text: nombreEnMenu(u.icon, u.fullTitle || u.title),
         link: primeraPagina(u),
       })),
     }]
