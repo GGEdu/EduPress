@@ -61,6 +61,12 @@ describe('la configuración del sitio con las opciones del curso', () => {
     assert.deepEqual([...config.pages].sort(), ['borradores/idea.md', 'index.md'])
   })
 
+  test('el copyright llega al pie del diseño y no al de VitePress, que lo repetiría', async () => {
+    const { config } = await curso(sinOpciones)
+    assert.match(config.site.themeConfig.copyright, /Copyright/)
+    assert.equal(config.site.themeConfig.footer, undefined)
+  })
+
   test('math: false deja cada `$` como está, también con dos en el mismo párrafo', async () => {
     const { md } = await curso(con('math', 'false'))
     const html = md.render('La variable $nombre pasa a $alumno y vale 5$.')

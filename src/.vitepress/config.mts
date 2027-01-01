@@ -459,7 +459,8 @@ export default defineConfig({
     // Desplegables por unidad: unitMenu (units.json) más lo escrito a mano en unitNavbars.
     unitNavbars: construirUnitNavbars(unitsData, UNITS, unitsData.unitNavbars),
     sidebar: sidebar,
-    footer: { copyright: PROJECT.copyright },
+    // Sin el `footer` de VitePress: el pie lo pinta FooterLogo.vue, y en las páginas sin menú lateral salía dos veces.
+    copyright: PROJECT.copyright,
     license: PROJECT.license,
     printWatermark: PROJECT.printWatermark
   } as any
