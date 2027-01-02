@@ -34,7 +34,7 @@ Diseñada para docentes: sin frameworks complejos, sin base de datos, desplegabl
 
 ### Requisitos
 
-- Node.js 22.12+ y npm 10+ (la misma versión que usa el despliegue en GitHub)
+- Node.js 20+ y npm 10+ (el despliegue en GitHub usa Node 22)
 - Git
 - *(Opcional)* Docker + Docker Compose
 
