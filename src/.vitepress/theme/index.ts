@@ -48,6 +48,7 @@ import Card from './components/ui/Card.vue'
 import Input from './components/ui/Input.vue'
 import Toast from './components/ui/Toast.vue'
 import ExportPDF from './components/ExportPDF.vue'
+import { ajustesDeDiagramas, cajaDelDiagrama } from './utils/diagramas'
 
 export default {
   ...DefaultTheme,
@@ -121,11 +122,8 @@ export default {
         try {
           const mermaid = (await import('mermaid')).default;
 
-          const getMermaidTheme = () =>
-            document.documentElement.classList.contains('dark') ? 'dark' : 'default';
-
           const reinitialize = () => {
-            mermaid.initialize({ startOnLoad: false, theme: getMermaidTheme() });
+            mermaid.initialize(ajustesDeDiagramas(document.documentElement.classList.contains('dark')));
           };
 
           reinitialize();
@@ -146,10 +144,7 @@ export default {
                 mermaid.render(uniqueId, code).then(result => {
                   // Descartar si reRenderAll ya inició un lote más reciente
                   if (generation !== renderGeneration) return;
-                  const div = document.createElement('div');
-                  div.innerHTML = result.svg;
-                  div.className = 'mermaid-container';
-                  el.parentNode?.insertBefore(div, el);
+                  el.parentNode?.insertBefore(cajaDelDiagrama(result.svg), el);
                   (el as HTMLElement).style.display = 'none';
                 }).catch(error => {
                   console.error(`Error rendering diagram ${uniqueId}:`, error);
