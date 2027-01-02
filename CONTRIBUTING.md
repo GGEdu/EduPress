@@ -34,9 +34,11 @@ EduPress Studio lee esta plantilla directamente de `main`: con ella crea los cur
 
 - que `units.json`, `project.ts`, `logos.ts` y `colors.ts` tienen la forma que Studio sabe leer y cambiar;
 - que la versión del tema, las dependencias y el despliegue son los que espera;
-- que se construyen, sin red y con 2 GB de memoria, la plantilla, un curso recién creado y **un curso antiguo que solo actualiza su diseño**.
+- que se construyen como en Studio (sin red, con 2 GB de memoria y con `node_modules` de solo lectura) la plantilla, un curso recién creado y **un curso antiguo que solo actualiza su diseño**.
 
-Lo último es lo que más se olvida: «Actualizar diseño» no toca `src/.vitepress/config/`, así que una opción nueva tiene que funcionar también en un curso que no la tiene.
+**Si un cambio necesita un Studio más nuevo que el desplegado, espera a que esté desplegado**: en cuanto entra en `main`, llega a los cursos.
+
+Lo que más se olvida: «Actualizar diseño» no toca `src/.vitepress/config/`, así que una opción nueva tiene que funcionar también en un curso que no la tiene.
 
 Para pasarla en tu equipo (con Node 22 y en Linux se acerca más a Studio):
 

@@ -305,15 +305,19 @@ function limites() {
   const funciona = (orden) => spawnSync(orden[0], [...orden.slice(1), 'true']).status === 0
   // Cada versión de Node reserva la memoria a su manera: el tope solo dice algo con la de Studio.
   const memoria = process.versions.node.split('.')[0] === NODE_DE_STUDIO && ['prlimit', `--data=${2048 * MB}`, `--fsize=${512 * MB}`, '--']
-  const sinRed = ['unshare', '--map-root-user', '--net', '--']
-  const puestos = [memoria, sinRed].filter((orden) => orden && funciona(orden))
+  // Las dependencias, de solo lectura, salvo la carpeta donde Vite compila la configuración, que va en memoria.
+  const dependencias = realpathSync(join(RAIZ, 'node_modules'))
+  const temporal = join(dependencias, '.vite-temp')
+  mkdirSync(temporal, { recursive: true })
+  const aislado = ['bwrap', '--unshare-net', '--bind', '/', '/', '--dev', '/dev', '--ro-bind', dependencias, dependencias, '--tmpfs', temporal, '--']
+  const puestos = [memoria, aislado].filter((orden) => orden && funciona(orden))
   if (puestos.length === 2) return puestos.flat()
-  if (enActions) throw new Error(`no se pueden poner los límites de Studio: hacen falta Node ${NODE_DE_STUDIO}, prlimit y unshare`)
-  console.log(`  (aquí, ${puestos.includes(memoria) ? 'con el límite de memoria' : 'sin límite de memoria'} y ${puestos.includes(sinRed) ? 'sin' : 'con'} red; en la PR, con todos los límites de Studio)`)
+  if (enActions) throw new Error(`no se pueden poner los límites de Studio: hacen falta Node ${NODE_DE_STUDIO}, prlimit y bwrap`)
+  console.log(`  (aquí, ${puestos.includes(memoria) ? 'con' : 'sin'} límite de memoria y ${puestos.includes(aislado) ? 'con' : 'sin'} aislamiento; en la PR, con todo lo de Studio)`)
   return puestos.flat()
 }
 
-/** Studio construye sin red, con 2 GB por proceso y sin las variables de entorno de fuera. */
+/** Studio construye sin red, con 2 GB por proceso, sin tocar las dependencias y sin las variables de entorno de fuera. */
 function construir(sitio, salida, delante) {
   const vitepress = [process.execPath, join('node_modules', 'vitepress', 'bin', 'vitepress.js'), 'build', 'src', '--outDir', salida]
   const orden = [...delante, ...vitepress]
