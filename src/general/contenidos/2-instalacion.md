@@ -12,7 +12,7 @@ aside: true
 
 ### Software necesario
 
-- **Node.js 22.12+** — [Descargar](https://nodejs.org/) (la misma versión que usa el despliegue en GitHub)
+- **Node.js 24** — [Descargar](https://nodejs.org/) (la misma versión que usa el despliegue en GitHub; la 22.12 también vale)
 - **npm 10+** — Se instala con Node.js
 - **Git** — [Descargar](https://git-scm.com/)
 - *Opcional:* **Docker + Docker Compose** — Para entorno containerizado
@@ -22,7 +22,7 @@ aside: true
 ### Verificar instalación
 
 ```bash
-node --version     # v22.12 o superior
+node --version     # v24, o v22.12 como mínimo
 npm --version      # 10 o superior
 git --version      # cualquier versión reciente
 ```

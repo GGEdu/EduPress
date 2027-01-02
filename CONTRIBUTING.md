@@ -40,7 +40,7 @@ EduPress Studio lee esta plantilla directamente de `main`: con ella crea los cur
 
 Lo que más se olvida: «Actualizar diseño» no toca `src/.vitepress/config/`, así que una opción nueva tiene que funcionar también en un curso que no la tiene.
 
-Para pasarla en tu equipo (con Node 22 y en Linux se acerca más a Studio):
+Para pasarla en tu equipo (con Node 24 y en Linux se acerca más a Studio):
 
 ```bash
 node herramientas/comprobar-studio.mjs                 # todo, medio minuto

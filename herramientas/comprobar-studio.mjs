@@ -298,13 +298,15 @@ function ponerConfiguracionAntigua(destino) {
 }
 
 const MB = 1024 * 1024
-const NODE_DE_STUDIO = '22'
+const NODE_DE_STUDIO = '24'
+/** Lo que curso y construcción pueden usar, más los 512 MB por hilo que Node 24 aparta sin usar (VitePress lleva dos). */
+const MEMORIA_DE_STUDIO = (2048 + 2 * 512) * MB
 
 /** Los límites de Studio que se pueden poner aquí. En GitHub, todos; en otro equipo, los que deje el sistema. */
 function limites() {
   const funciona = (orden) => spawnSync(orden[0], [...orden.slice(1), 'true']).status === 0
   // Cada versión de Node reserva la memoria a su manera: el tope solo dice algo con la de Studio.
-  const memoria = process.versions.node.split('.')[0] === NODE_DE_STUDIO && ['prlimit', `--data=${2048 * MB}`, `--fsize=${512 * MB}`, '--']
+  const memoria = process.versions.node.split('.')[0] === NODE_DE_STUDIO && ['prlimit', `--data=${MEMORIA_DE_STUDIO}`, `--fsize=${512 * MB}`, '--']
   // Las dependencias, de solo lectura, salvo la carpeta donde Vite compila la configuración, que va en memoria.
   const dependencias = realpathSync(join(RAIZ, 'node_modules'))
   const temporal = join(dependencias, '.vite-temp')
