@@ -16,7 +16,7 @@ Gracias por querer mejorar la plantilla. Aquí se explica cómo proponer un camb
    ```
 
 4. **Abre una *pull request* contra `main`** explicando qué cambia y por qué. Si toca algo visible, añade una captura.
-5. **El flujo `Pruebas`** (`.github/workflows/pruebas.yml`) repite las pruebas y el build en cada PR. Tiene que quedar en verde.
+5. **El flujo `Pruebas`** (`.github/workflows/pruebas.yml`) repite las pruebas y el build en cada PR, y comprueba que la plantilla [sigue encajando con EduPress Studio](#encaja-con-edupress-studio). Tiene que quedar en verde.
 6. **Revisión.** Alguien con permiso revisa la PR, comenta lo que haga falta y la integra.
 7. **Publicación.** Al llegar a `main`, el flujo `Deploy VitePress to GitHub Pages` (`.github/workflows/deploy.yml`) construye el sitio y actualiza la demo.
 
@@ -27,6 +27,23 @@ Gracias por querer mejorar la plantilla. Aquí se explica cómo proponer un camb
 - **Versión del tema.** Si tu cambio toca `src/.vitepress/theme/`, sube la versión de `src/.vitepress/theme/VERSION` (formato `AAAA.MM.N`). Así los cursos hechos con la plantilla saben qué versión del tema llevan.
 - **Configuración centralizada.** Lo que un docente deba poder ajustar va en `src/.vitepress/config/`, no repartido por el CSS o los componentes.
 - **Documentación.** Si añades o cambias un componente, actualiza su página en `src/general/contenidos/`.
+
+## Encaja con EduPress Studio
+
+EduPress Studio lee esta plantilla directamente de `main`: con ella crea los cursos nuevos, y de ella saca el diseño que «Actualizar diseño» lleva a los que ya existen. Por eso cada PR pasa también `herramientas/comprobar-studio.mjs`, que mira:
+
+- que `units.json`, `project.ts`, `logos.ts` y `colors.ts` tienen la forma que Studio sabe leer y cambiar;
+- que la versión del tema, las dependencias y el despliegue son los que espera;
+- que se construyen, sin red y con 2 GB de memoria, la plantilla, un curso recién creado y **un curso antiguo que solo actualiza su diseño**.
+
+Lo último es lo que más se olvida: «Actualizar diseño» no toca `src/.vitepress/config/`, así que una opción nueva tiene que funcionar también en un curso que no la tiene.
+
+Para pasarla en tu equipo (con Node 22 y en Linux se acerca más a Studio):
+
+```bash
+node herramientas/comprobar-studio.mjs                 # todo, medio minuto
+node herramientas/comprobar-studio.mjs --sin-sitios    # solo las reglas, al momento
+```
 
 ## Qué no debe entrar en el repo
 

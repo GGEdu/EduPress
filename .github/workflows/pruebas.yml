@@ -1,6 +1,6 @@
 name: Pruebas
 
-# En cada PR: las pruebas (npm test) y el build del sitio, como en el despliegue.
+# En cada PR: las pruebas (npm test) y el build del sitio, como en el despliegue, y que siga encajando con EduPress Studio.
 on:
   pull_request:
 
@@ -24,3 +24,30 @@ jobs:
         run: npm test
       - name: Build VitePress site
         run: npx vitepress build src
+
+  # EduPress Studio lee `main` directamente: lo que entra aquí llega enseguida a los cursos. Este flujo no puede arrancar con
+  # `push`: los cursos lo heredan, y Studio tomaría esa ejecución por el despliegue.
+  studio:
+    name: Encaja con EduPress Studio
+    if: github.repository == 'GGEdu/EduPress'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # La historia completa: compara con la rama base y prueba con la configuración de un curso antiguo.
+          fetch-depth: 0
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          # La de Studio. Si cambia allí, cambia también aquí y en NODE_DE_STUDIO (herramientas/comprobar-studio.mjs).
+          node-version: 22
+          cache: npm
+      - name: Install dependencies (como Studio, sin ejecutar nada de los paquetes)
+        run: npm ci --legacy-peer-deps --ignore-scripts
+      - name: Permitir construir sin red (unshare)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Comprobar
+        env:
+          BASE: ${{ github.base_ref }}
+        run: node --no-warnings herramientas/comprobar-studio.mjs --base "origin/$BASE"
